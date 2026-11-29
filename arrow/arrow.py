@@ -61,6 +61,7 @@ _T_FRAMES = Literal[
 ]
 
 _BOUNDS = Literal["[)", "()", "(]", "[]"]
+_UTC_EPOCH = dt_datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 _GRANULARITY = Literal[
     "auto",
@@ -1530,14 +1531,15 @@ class Arrow:
         include_start = bounds[0] == "["
         include_end = bounds[1] == "]"
 
-        target_ts = self.float_timestamp
-        start_ts = start.float_timestamp
-        end_ts = end.float_timestamp
+        # Compare exact elapsed times in UTC, including across repeated wall times.
+        target_delta = self._datetime - _UTC_EPOCH
+        start_delta = start._datetime - _UTC_EPOCH
+        end_delta = end._datetime - _UTC_EPOCH
 
         return (
-            (start_ts <= target_ts <= end_ts)
-            and (include_start or start_ts < target_ts)
-            and (include_end or target_ts < end_ts)
+            (start_delta <= target_delta <= end_delta)
+            and (include_start or start_delta < target_delta)
+            and (include_end or target_delta < end_delta)
         )
 
     # datetime methods

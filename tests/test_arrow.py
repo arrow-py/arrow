@@ -3007,6 +3007,22 @@ class TestArrowIsBetween:
         end = arrow.Arrow.fromdatetime(datetime(2013, 5, 7))
         assert not target.is_between(start, end, "()")
 
+    def test_microsecond_precision_at_distant_dates(self):
+        start = arrow.Arrow(3000, 1, 1)
+        target = start.shift(microseconds=1)
+        end = start.shift(microseconds=2)
+
+        assert target.is_between(start, end)
+        assert not target.is_between(start, start, "[]")
+
+    def test_repeated_wall_times_are_distinct_instants(self):
+        start = arrow.Arrow(2020, 11, 1, 1, 0, tzinfo="America/New_York", fold=0)
+        end = start.replace(fold=1)
+        target = arrow.Arrow(2020, 11, 1, 5, 30)
+
+        assert target.is_between(start, end)
+        assert not start.is_between(end, end, "[]")
+
     def test_inclusive_exclusive_bounds(self):
         target = arrow.Arrow.fromdatetime(datetime(2013, 5, 6))
         start = arrow.Arrow.fromdatetime(datetime(2013, 5, 4))
