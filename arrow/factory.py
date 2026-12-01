@@ -88,7 +88,9 @@ class ArrowFactory:
         :param locale: (optional) a ``str`` specifying a locale for the parser. Defaults to 'en-us'.
         :param tzinfo: (optional) a :ref:`timezone expression <tz-expr>` or tzinfo object.
             Replaces the timezone unless using an input form that is explicitly UTC or specifies
-            the timezone in a positional argument. Defaults to UTC.
+            the timezone in a positional argument. Passing ``None`` has the same effect as
+            omitting this argument. The input's timezone is kept when available, otherwise
+            it defaults to UTC.
         :param normalize_whitespace: (optional) a ``bool`` specifying whether or not to normalize
             redundant whitespace (spaces, tabs, and newlines) in a datetime string before parsing.
             Defaults to false.
@@ -191,12 +193,8 @@ class ArrowFactory:
         tz = kwargs.get("tzinfo", None)
         normalize_whitespace = kwargs.pop("normalize_whitespace", False)
 
-        # if kwargs given, send to constructor unless only tzinfo provided
-        if len(kwargs) > 1:
-            arg_count = 3
-
-        # tzinfo kwarg is not provided
-        if len(kwargs) == 1 and tz is None:
+        # Send constructor keywords to the constructor. Timezone alone is a parser option.
+        if len(kwargs) > 1 or (kwargs and "tzinfo" not in kwargs):
             arg_count = 3
 
         # () -> now, @ tzinfo or utc
