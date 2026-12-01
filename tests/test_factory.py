@@ -306,6 +306,19 @@ class TestGet:
 
         assert result._datetime == datetime(2013, 1, 1, tzinfo=tz.tzutc())
 
+    @pytest.mark.parametrize(
+        "date_format", ["YYYY-MM-DD", ["MM/DD/YYYY", "YYYY-MM-DD"]]
+    )
+    def test_string_format_with_none_tzinfo(self, date_format):
+        result = self.factory.get("2013-01-01", date_format, tzinfo=None)
+
+        assert result._datetime == datetime(2013, 1, 1, tzinfo=timezone.utc)
+
+    def test_none_tzinfo_preserves_parsed_offset(self):
+        result = self.factory.get("2013-01-01T04:05:06+02:00", tzinfo=None)
+
+        assert result.isoformat() == "2013-01-01T04:05:06+02:00"
+
     def test_two_args_unicode_unicode(self):
         result = self.factory.get("2013-01-01", "YYYY-MM-DD")
 
