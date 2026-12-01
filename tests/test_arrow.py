@@ -2868,6 +2868,23 @@ class TestArrowDehumanize:
         assert arw.dehumanize(second_ago_string, locale="zh_hk") == second_ago
         assert arw.dehumanize(second_future_string, locale="zh_hk") == second_future
 
+    # Locales without spaces between units must not drop single-digit values
+    @pytest.mark.parametrize(
+        "input_string, locale",
+        [
+            ("2小时3分钟后", "zh-cn"),
+            ("2小时 3分钟后", "zh-cn"),
+            ("2時間3分後", "ja"),
+            ("2時間 3分後", "ja"),
+        ],
+    )
+    def test_adjacent_units_single_digit(self, input_string, locale):
+        arw = arrow.Arrow(2025, 1, 1, 0, 0, 0)
+
+        assert arw.dehumanize(input_string, locale=locale) == arw.shift(
+            hours=2, minutes=3
+        )
+
     # Ensures relative units are required in string
     def test_require_relative_unit(self, locale_list_no_weeks: List[str]):
         for lang in locale_list_no_weeks:
