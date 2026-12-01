@@ -1410,8 +1410,10 @@ class Arrow:
                 search_string = str(time_string)
                 search_string = search_string.format(r"\d+")
 
-                # Create search pattern and find within string
-                pattern = re.compile(rf"(^|\b|\d){search_string}")
+                # Create search pattern and find within string. A match may also
+                # start where a run of digits begins, since locales such as zh-cn and
+                # ja write units without spaces ("2小时3分钟"), leaving no word boundary.
+                pattern = re.compile(rf"(^|\b|\d|(?<!\d)(?=\d)){search_string}")
                 match = pattern.search(input_string)
 
                 # If there is no match continue to next iteration
