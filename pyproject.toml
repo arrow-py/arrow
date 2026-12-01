@@ -27,7 +27,7 @@ classifiers = [
 dependencies = [
     "python-dateutil>=2.7.0",
     "backports.zoneinfo==0.2.1;python_version<'3.9'",
-    "tzdata;python_version>='3.9'",
+    "tzdata",
 ]
 requires-python = ">=3.8"
 description = "Better dates & times for Python"
