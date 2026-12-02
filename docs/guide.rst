@@ -153,6 +153,16 @@ Move between the earlier and later moments of an ambiguous time:
     >>> paris_transition.replace(fold=1)
     <Arrow [2019-10-27T02:00:00+01:00]>
 
+When clocks move forward, some local times are skipped. The ``imaginary``
+property tells you whether a local time falls in this gap:
+
+.. code-block:: python
+
+    >>> arrow.Arrow(2019, 3, 31, 2, 30, tzinfo="Europe/Paris").imaginary
+    True
+    >>> arrow.Arrow(2019, 3, 31, 3, 30, tzinfo="Europe/Paris").imaginary
+    False
+
 Format
 ~~~~~~
 
