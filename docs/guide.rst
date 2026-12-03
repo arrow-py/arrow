@@ -535,7 +535,7 @@ You can also escape regular expressions by enclosing them within square brackets
 Punctuation
 ~~~~~~~~~~~
 
-Date and time formats may be fenced on either side by one punctuation character from the following list: ``, . ; : ? ! " \` ' [ ] { } ( ) < >``
+Date and time formats may be fenced on either side by any number of punctuation characters from the following list: ``, . ; : ? ! " \` ' [ ] { } ( ) < >``
 
 .. code-block:: python
 
@@ -549,7 +549,7 @@ Date and time formats may be fenced on either side by one punctuation character 
     <Arrow [2019-10-31T00:00:00+00:00]>
 
     >>> arrow.get("It's Halloween tomorrow (2019-10-31)!", "YYYY-MM-DD")
-    # Raises exception because there are multiple punctuation marks following the date
+    <Arrow [2019-10-31T00:00:00+00:00]>
 
 Redundant Whitespace
 ~~~~~~~~~~~~~~~~~~~~
