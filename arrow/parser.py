@@ -510,17 +510,11 @@ class DateTimeParser:
         # see the documentation.
 
         starting_word_boundary = (
-            r"(?<!\S\S)"  # Don't have two consecutive non-whitespace characters. This ensures that we allow cases
-            # like .11.25.2019 but not 1.11.25.2019 (for pattern MM.DD.YYYY)
-            r"(?<![^\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)<>\s])"  # This is the list of punctuation that is ok before the
-            # pattern (i.e. "It can't not be these characters before the pattern")
-            r"(\b|^)"
-            # The \b is to block cases like 1201912 but allow 201912 for pattern YYYYMM. The ^ was necessary to allow a
-            # negative number through i.e. before epoch numbers
+            r"(?<!\S)"  # Start at the beginning of the input or after whitespace.
+            r"[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)<>]*"  # Allow punctuation before the date, but not other text or digits.
         )
         ending_word_boundary = (
-            r"(?=[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)\<\>]?"  # Positive lookahead stating that these punctuation marks
-            # can appear after the pattern at most 1 time
+            r"(?=[\,\.\;\:\?\!\"\'\`\[\]\{\}\(\)\<\>]*"  # Allow any number of these punctuation marks after the date.
             r"(?!\S))"  # Don't allow any non-whitespace character after the punctuation
         )
         bounded_fmt_pattern = r"{}{}{}".format(

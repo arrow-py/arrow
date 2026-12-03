@@ -516,11 +516,34 @@ class TestDateTimeParserParse:
         with pytest.raises(ParserMatchError):
             self.parser.parse("11.11.2011.1 is not a valid date.", "DD.MM.YYYY")
 
+    @pytest.mark.parametrize(
+        "string",
+        [
+            "This date has punctuation following it (11.11.2011).",
+            "The date is 11.11.2011...",
+            "The date is '11.11.2011'!",
+            "The date is ((11.11.2011)).",
+            "The date is [{<11.11.2011>}].",
+            "...11.11.2011...",
+        ],
+    )
+    def test_parse_with_multiple_punctuation_fences(self, string):
+        assert self.parser.parse(string, "DD.MM.YYYY") == datetime(2011, 11, 11)
+
+    @pytest.mark.parametrize(
+        "string",
+        [
+            "word((11.11.2011)).",
+            "11.11.2011..1",
+            "11.11.2011..word",
+            "11.11.2011)/",
+            "111.11.2011.",
+            "2.11.11.2011",
+        ],
+    )
+    def test_parse_rejects_junk_outside_punctuation_fences(self, string):
         with pytest.raises(ParserMatchError):
-            self.parser.parse(
-                "This date has too many punctuation marks following it (11.11.2011).",
-                "DD.MM.YYYY",
-            )
+            self.parser.parse(string, "DD.MM.YYYY")
 
     def test_parse_with_leading_and_trailing_whitespace(self):
         assert self.parser.parse("      2016", "YYYY") == datetime(2016, 1, 1)
