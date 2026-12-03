@@ -537,6 +537,9 @@ Punctuation
 
 Date and time formats may be fenced on either side by any number of punctuation characters from the following list: ``, . ; : ? ! " \` ' [ ] { } ( ) < >``
 
+This does not apply to Unix timestamp tokens ``X`` and ``x``, which must match
+the entire input string and cannot be surrounded by punctuation or other text.
+
 .. code-block:: python
 
     >>> arrow.get("Cool date: 2019-10-31T09:12:45.123456+04:30.", "YYYY-MM-DDTHH:mm:ss.SZZ")
