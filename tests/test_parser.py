@@ -1209,6 +1209,24 @@ class TestDateTimeParserISO:
         with pytest.raises(ParserError):
             self.parser.parse_iso(datetime_string)
 
+    def test_parse_iso_non_space_whitespace_divider(self):
+        # a tab or no-break space between date and time must not drop the time
+        for divider in ["\t", "\xa0", " "]:
+            assert self.parser.parse_iso(
+                f"2016-11-15{divider}06:37:19.123456"
+            ) == datetime(2016, 11, 15, 6, 37, 19, 123456)
+
+        invalid_inputs = [
+            "2016-11-15\xa0\xa006:37:19",
+            "2016-11-15\t 06:37:19",
+            "2016-11-15T06:37:19\t",
+            "2016-11-15\xa0",
+            "2016-11-15\tblah",
+        ]
+        for datetime_string in invalid_inputs:
+            with pytest.raises(ParserError):
+                self.parser.parse_iso(datetime_string)
+
     def test_parse_iso_with_extra_words_at_start_and_end_invalid(self):
         test_inputs = [
             "blah2016",
