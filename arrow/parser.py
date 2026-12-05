@@ -272,10 +272,13 @@ class DateTimeParser:
         if normalize_whitespace:
             datetime_string = re.sub(r"\s+", " ", datetime_string.strip())
 
-        has_space_divider = " " in datetime_string
+        # Count every whitespace character (tab, no-break space, ...), not just
+        # " ". The date patterns stop matching at any whitespace, so otherwise
+        # "2020-06-17\xa005:06:07" would parse as a date and drop the time.
+        num_spaces = len(re.findall(r"\s", datetime_string))
+        has_space_divider = num_spaces > 0
         has_t_divider = "T" in datetime_string
 
-        num_spaces = datetime_string.count(" ")
         if has_space_divider and num_spaces != 1 or has_t_divider and num_spaces > 0:
             raise ParserError(
                 f"Expected an ISO 8601-like string, but was given {datetime_string!r}. "
@@ -309,6 +312,8 @@ class DateTimeParser:
 
         if has_time:
             if has_space_divider:
+                # the format strings below use a plain space as the divider
+                datetime_string = re.sub(r"\s", " ", datetime_string)
                 date_string, time_string = datetime_string.split(" ", 1)
             else:
                 date_string, time_string = datetime_string.split("T", 1)
