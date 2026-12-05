@@ -2233,6 +2233,34 @@ class TestArrowHumanize:
         assert self.now.humanize(later, only_distance=True) == "2 months"
         assert later.humanize(self.now, only_distance=True) == "2 months"
 
+    def test_humanize_emits_twelve_months_before_a_year(self):
+        """Characterization test: ``humanize()`` emits ``"12 months"`` before 365 days.
+
+        Pins current behaviour rather than endorsing it. When
+        ``calendar_diff.days > 14`` rounds 11 months up to 12 while
+        ``diff < self._SECS_PER_YEAR`` (365 days), the month branch runs because it has
+        no ``< 12`` cap. If ``humanize()`` is changed to return ``"a year"`` here,
+        update this test alongside the fix.
+        """
+        base = arrow.Arrow(2024, 1, 1)
+
+        # Forward (leap year 2024): 349d is 11m+14d; 350d is 11m+15d.
+        assert base.shift(days=349).humanize(base) == "in 11 months"
+        assert base.shift(days=350).humanize(base) == "in 12 months"
+        assert base.shift(days=364).humanize(base) == "in 12 months"
+        assert base.shift(days=365).humanize(base) == "in a year"
+
+        # Backward (non-leap 2023): -348d is 11m+14d; -349d is 11m+15d.
+        assert base.shift(days=-348).humanize(base) == "11 months ago"
+        assert base.shift(days=-349).humanize(base) == "12 months ago"
+        assert base.shift(days=-364).humanize(base) == "12 months ago"
+        assert base.shift(days=-365).humanize(base) == "a year ago"
+
+        assert base.shift(days=349).humanize(base, only_distance=True) == "11 months"
+        assert base.shift(days=350).humanize(base, only_distance=True) == "12 months"
+        assert base.shift(days=364).humanize(base, only_distance=True) == "12 months"
+        assert base.shift(days=365).humanize(base, only_distance=True) == "a year"
+
     def test_year(self):
         later = self.now.shift(years=1)
 
