@@ -2234,44 +2234,29 @@ class TestArrowHumanize:
         assert later.humanize(self.now, only_distance=True) == "2 months"
 
     def test_humanize_emits_twelve_months_before_a_year(self):
-        """Characterization test: documents current ``humanize()`` behaviour.
+        """Characterization test: ``humanize()`` emits ``"12 months"`` before 365 days.
 
-        This test pins what Arrow does *today*; it is not an assertion that
-        the output is desirable. ``humanize()`` can emit ``"12 months"`` for
-        elapsed times between 350 and 364 days, i.e. before a full year has
-        passed. That happens because two independent rules overlap:
-
-        1. ``calendar_months = min(calendar_months, 12)`` clamps the month
-           count to 12 (``_MONTHS_PER_YEAR``).
-        2. The month branch is guarded by ``diff < _SECS_PER_YEAR``, so it
-           still applies while the elapsed seconds are below 365 days.
-
-        For 350-364 days ``relativedelta`` reports "11 months + 15..29 days";
-        the ``days > 14`` rounding pushes the count to 12, the clamp keeps it
-        at 12, and the year guard has not tripped yet. The result is the
-        string ``"12 months"``. At 365 days the year guard fails and the
-        output becomes ``"a year"``.
-
-        If Arrow ever decides that ``"12 months"`` should be reported as
-        ``"a year"``, this test is expected to fail and should be updated
-        together with the ``humanize()`` change. The 365-day control below
-        keeps the boundary honest either way.
+        Pins current behaviour rather than endorsing it. When
+        ``calendar_diff.days > 14`` rounds 11 months up to 12 while
+        ``diff < self._SECS_PER_YEAR`` (365 days), the month branch runs because it has
+        no ``< 12`` cap. If ``humanize()`` is changed to return ``"a year"`` here,
+        update this test alongside the fix.
         """
         base = arrow.Arrow(2024, 1, 1)
 
-        # 350 days is the first day the `days > 14` rounding produces 12 months.
+        # Forward (leap year 2024): 349d is 11m+14d; 350d is 11m+15d.
+        assert base.shift(days=349).humanize(base) == "in 11 months"
         assert base.shift(days=350).humanize(base) == "in 12 months"
-        # 364 days is the last day before the year guard takes over.
         assert base.shift(days=364).humanize(base) == "in 12 months"
-        # Control: 365 days crosses _SECS_PER_YEAR and reports a year.
         assert base.shift(days=365).humanize(base) == "in a year"
 
-        # The same boundary holds in the past direction.
-        assert base.shift(days=-350).humanize(base) == "12 months ago"
+        # Backward (non-leap 2023): -348d is 11m+14d; -349d is 11m+15d.
+        assert base.shift(days=-348).humanize(base) == "11 months ago"
+        assert base.shift(days=-349).humanize(base) == "12 months ago"
         assert base.shift(days=-364).humanize(base) == "12 months ago"
         assert base.shift(days=-365).humanize(base) == "a year ago"
 
-        # And with only_distance, which bypasses the "in"/"ago" wrapper.
+        assert base.shift(days=349).humanize(base, only_distance=True) == "11 months"
         assert base.shift(days=350).humanize(base, only_distance=True) == "12 months"
         assert base.shift(days=364).humanize(base, only_distance=True) == "12 months"
         assert base.shift(days=365).humanize(base, only_distance=True) == "a year"
