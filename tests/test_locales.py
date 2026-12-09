@@ -1642,6 +1642,12 @@ class TestFarsiLocale:
         assert self.locale._format_timeframe("months", 2) == "2 ماه"
         assert self.locale._format_timeframe("years", 2) == "2 سال"
 
+    @pytest.mark.parametrize(("day", "expected"), [(21, "دوشنبه"), (22, "سه‌شنبه")])
+    def test_monday_and_tuesday(self, day, expected):
+        date = arrow.Arrow(2024, 10, day)
+        assert date.format("dddd", locale="fa") == expected
+        assert date.format("ddd", locale="fa-ir") == expected
+
     def test_weekday(self):
         fa = arrow.Arrow(2024, 10, 25, 17, 30, 00)
         assert self.locale.day_name(fa.isoweekday()) == "جمعه"
