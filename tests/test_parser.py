@@ -882,6 +882,17 @@ class TestDateTimeParserRegex:
         assert timestamp_re.findall("1565707550") == ["1565707550"]
         assert timestamp_re.findall("1565707550.") == []
         assert timestamp_re.findall(".1565707550") == []
+        # single-digit input has never matched the "X" token
+        assert timestamp_re.findall("5") == []
+        assert timestamp_re.findall("0") == []
+
+    def test_timestamp_no_catastrophic_backtracking(self):
+        # issue #1353: digit-heavy non-matching input must fail fast
+        timestamp_re = parser.DateTimeParser._TIMESTAMP_RE
+        payload = "9" * 10000 + "x"
+        start = time.monotonic()
+        assert timestamp_re.findall(payload) == []
+        assert time.monotonic() - start < 1.0
 
     def test_timestamp_milli(self):
         timestamp_expanded_re = parser.DateTimeParser._TIMESTAMP_EXPANDED_RE
