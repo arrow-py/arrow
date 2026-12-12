@@ -1348,6 +1348,7 @@ class Arrow:
 
         :param timestring: a ``str`` representing a humanized relative time.
         :param locale: (optional) a ``str`` specifying a locale.  Defaults to 'en-us'.
+        :raises ValueError: if both past and future markers match the input.
 
         Usage::
 
@@ -1463,6 +1464,8 @@ class Arrow:
 
         # If a string contains the now unit, there will be no relative units, hence the need to check if the now unit
         # was visited before raising a ValueError
+        if past_pattern_match and future_pattern_match:
+            raise ValueError("Input string has conflicting time directions.")
         if past_pattern_match:
             sign_val = -1
         elif future_pattern_match:
