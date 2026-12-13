@@ -2314,6 +2314,33 @@ class TestArrowHumanize:
         with pytest.raises(ValueError):
             arw.humanize(later, granularity="week")
 
+    @pytest.mark.parametrize(
+        ("seconds", "only_distance", "expected"),
+        [
+            (-30, False, "0 days and 0 hours ago"),
+            (30, False, "in 0 days and 0 hours"),
+            (0, False, "in 0 days and 0 hours"),
+            (-30, True, "0 days and 0 hours"),
+            (-3600, False, "0 days and an hour ago"),
+        ],
+    )
+    def test_multi_granularity_direction(self, seconds, only_distance, expected):
+        reference = arrow.Arrow(2023, 1, 1)
+        result = reference.shift(seconds=seconds).humanize(
+            reference, granularity=["day", "hour"], only_distance=only_distance
+        )
+
+        assert result == expected
+
+    def test_multi_granularity_direction_hebrew(self):
+        reference = arrow.Arrow(2023, 1, 1)
+        delta = reference.shift(seconds=-30)
+
+        assert (
+            delta.humanize(reference, locale="he", granularity=["day", "hour"])
+            == "לפני 0 ימים ו־0 שעות"
+        )
+
     def test_empty_granularity_list(self):
         arw = arrow.Arrow(2013, 1, 1, 0, 0, 0)
         later = arw.shift(seconds=55000)

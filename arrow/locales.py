@@ -165,18 +165,25 @@ class Locale:
         humanized = " ".join(parts)
 
         if not only_distance:
-            # Needed to determine the correct relative string to use
-            timeframe_value = 0
-
-            for _, unit_value in timeframes:
-                if trunc(unit_value) != 0:
-                    timeframe_value = trunc(unit_value)
-                    break
-
-            # Note it doesn't matter the timeframe unit we use on the call, only the value
-            humanized = self._format_relative(humanized, "seconds", timeframe_value)
+            # Only the direction matters for the combined phrase.
+            delta = self._multi_timeframe_delta(timeframes)
+            humanized = self._format_relative(humanized, "seconds", delta)
 
         return humanized
+
+    @staticmethod
+    def _multi_timeframe_delta(
+        timeframes: Sequence[Tuple[TimeFrameLiteral, Union[int, float]]],
+    ) -> int:
+        fallback = 0
+        for _, delta in timeframes:
+            whole = trunc(delta)
+            if whole:
+                return whole
+            if not fallback and delta:
+                # Displayed units can all round to zero without the delta being zero.
+                fallback = -1 if delta < 0 else 1
+        return fallback
 
     def day_name(self, day: int) -> str:
         """Returns the day name for a specified day of the week.
@@ -3642,7 +3649,8 @@ class HebrewLocale(Locale):
                 humanized += ", " + last_humanized
 
         if not only_distance:
-            humanized = self._format_relative(humanized, timeframe, trunc(delta))
+            relative_delta = trunc(delta) or self._multi_timeframe_delta(timeframes)
+            humanized = self._format_relative(humanized, timeframe, relative_delta)
 
         return humanized
 
