@@ -1414,7 +1414,9 @@ class Arrow:
                 # write units without a separator ("2小时5分钟"), so a unit
                 # that follows another unit is not at a word boundary and needs
                 # its own alternative here.
-                pattern = re.compile(rf"(^|\b|\d|(?<=[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff])){search_string}")
+                pattern = re.compile(
+                    rf"(^|\b|\d|(?<=[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff])){search_string}"
+                )
                 match = pattern.search(input_string)
 
                 # If there is no match continue to next iteration
