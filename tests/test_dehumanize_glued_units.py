@@ -36,6 +36,21 @@ def test_issue_1415_examples():
 
     start = arrow.get("2025-01-01T00:00:00Z")
 
-    assert start.dehumanize("2\u5c0f\u65f63\u5206\u949f\u540e", locale="zh-cn").format("HH:mm") == "02:03"
-    assert start.dehumanize("2\u5c0f\u65f6 3\u5206\u949f\u540e", locale="zh-cn").format("HH:mm") == "02:03"
-    assert start.dehumanize("2\u5c0f\u65f630\u5206\u949f\u540e", locale="zh-cn").format("HH:mm") == "02:30"
+    assert (
+        start.dehumanize("2\u5c0f\u65f63\u5206\u949f\u540e", locale="zh-cn").format(
+            "HH:mm"
+        )
+        == "02:03"
+    )
+    assert (
+        start.dehumanize("2\u5c0f\u65f6 3\u5206\u949f\u540e", locale="zh-cn").format(
+            "HH:mm"
+        )
+        == "02:03"
+    )
+    assert (
+        start.dehumanize("2\u5c0f\u65f630\u5206\u949f\u540e", locale="zh-cn").format(
+            "HH:mm"
+        )
+        == "02:30"
+    )
