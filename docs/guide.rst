@@ -238,6 +238,17 @@ Indicate a specific time granularity (or multiple):
     >>> future.humanize(present, only_distance=True, granularity=["hour", "minute"])
     'an hour and 6 minutes'
 
+When a nonzero difference is smaller than every requested unit, the displayed
+units can all be zero. With multiple units, the phrase still says whether the
+time is in the past or future:
+
+.. code-block:: python
+
+    >>> reference = arrow.get(2023, 1, 1)
+    >>> earlier = reference.shift(seconds=-30)
+    >>> earlier.humanize(reference, granularity=["day", "hour"])
+    '0 days and 0 hours ago'
+
 Support for a growing number of locales (see ``locales.py`` for supported languages):
 
 .. code-block:: python
