@@ -112,7 +112,7 @@ class Locale:
     day_names: ClassVar[List[str]] = []
     day_abbreviations: ClassVar[List[str]] = []
 
-    ordinal_day_re: ClassVar[str] = r"(\d+)"
+    ordinal_day_re: ClassVar[str] = r"(?P<value>\d+)"
 
     _month_name_to_ordinal: Optional[Dict[str, int]]
 
@@ -941,6 +941,8 @@ class FinnishLocale(Locale):
                 form = form["future"]
 
         return form.format(abs(delta))
+
+    ordinal_day_re = r"(?P<value>\d+)\."
 
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
@@ -2105,6 +2107,8 @@ class GermanBaseLocale(Locale):
 
     day_abbreviations = ["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 
+    ordinal_day_re = r"(?P<value>\d+)\."
+
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
 
@@ -2227,6 +2231,8 @@ class NorwegianLocale(Locale):
     ]
     day_abbreviations = ["", "ma", "ti", "on", "to", "fr", "lø", "sø"]
 
+    ordinal_day_re = r"(?P<value>\d+)\."
+
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
 
@@ -2297,6 +2303,8 @@ class NewNorwegianLocale(Locale):
         "sundag",
     ]
     day_abbreviations = ["", "må", "ty", "on", "to", "fr", "la", "su"]
+
+    ordinal_day_re = r"(?P<value>\d+)\."
 
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
@@ -3045,6 +3053,8 @@ class DanishLocale(Locale):
         "søndag",
     ]
     day_abbreviations = ["", "man", "tir", "ons", "tor", "fre", "lør", "søn"]
+
+    ordinal_day_re = r"(?P<value>\d+)\."
 
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
@@ -5650,6 +5660,8 @@ class LuxembourgishLocale(Locale):
     ]
 
     day_abbreviations = ["", "Méi", "Dën", "Mët", "Don", "Fre", "Sam", "Son"]
+
+    ordinal_day_re = r"(?P<value>\d+)\."
 
     def _ordinal_number(self, n: int) -> str:
         return f"{n}."
