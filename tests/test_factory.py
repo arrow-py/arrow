@@ -1,8 +1,9 @@
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 
 import pytest
+import pytz
 from dateutil import tz
 
 try:
@@ -165,6 +166,39 @@ class TestGet:
         )
         assert result._datetime == datetime(
             2013, 5, 5, 12, 30, 45, 123456, tzinfo=tz.tzutc()
+        )
+
+    @pytest.mark.parametrize(
+        "wall, name, hours",
+        [(datetime.min, "Etc/GMT-1", 1), (datetime.max, "Etc/GMT+1", -1)],
+    )
+    def test_localized_pytz_limits(self, wall, name, hours):
+        result = self.factory.get(pytz.timezone(name).localize(wall))
+        assert result.naive == wall
+        assert result.utcoffset() == timedelta(hours=hours)
+
+    def test_localized_pytz_different_historical_offset(self):
+        paris = pytz.timezone("Europe/Paris").localize(datetime(1900, 1, 1))
+        assert self.factory.get(paris).astimezone(timezone.utc) == paris.astimezone(
+            timezone.utc
+        )
+
+    @pytest.mark.parametrize("is_dst", [True, False])
+    def test_localized_pytz_in_gap(self, is_dst):
+        zone = pytz.timezone("America/New_York")
+        dt = zone.localize(datetime(2024, 3, 10, 2, 30), is_dst=is_dst)
+        result = self.factory.get(dt)
+        assert not result.imaginary
+        assert result.astimezone(timezone.utc) == dt.astimezone(timezone.utc)
+
+    @pytest.mark.parametrize("is_dst, utc_hour", [(True, 5), (False, 6)])
+    def test_localized_pytz_fold(self, is_dst, utc_hour):
+        zone = pytz.timezone("America/New_York")
+        dt = zone.localize(datetime(2024, 11, 3, 1, 30), is_dst=is_dst)
+        result = self.factory.get(dt)
+        assert result.utcoffset() == dt.utcoffset()
+        assert result.astimezone(timezone.utc) == datetime(
+            2024, 11, 3, utc_hour, 30, tzinfo=timezone.utc
         )
 
     # regression test for #944

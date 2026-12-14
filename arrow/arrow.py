@@ -157,19 +157,7 @@ class Arrow:
         tzinfo: Optional[TZ_EXPR] = None,
         **kwargs: Any,
     ) -> None:
-        if tzinfo is None:
-            tzinfo = timezone.utc
-        # detect that tzinfo is a pytz object (issue #626)
-        elif (
-            isinstance(tzinfo, dt_tzinfo)
-            and hasattr(tzinfo, "localize")
-            and hasattr(tzinfo, "zone")
-            and tzinfo.zone
-        ):
-            tzinfo = parser.TzinfoParser.parse(tzinfo.zone)
-        elif isinstance(tzinfo, str):
-            tzinfo = parser.TzinfoParser.parse(tzinfo)
-
+        tzinfo = self._normalize_tzinfo(tzinfo)
         fold = kwargs.get("fold", 0)
 
         self._datetime = dt_datetime(
@@ -195,19 +183,7 @@ class Arrow:
         if tzinfo is None:
             tzinfo = dt_datetime.now().astimezone().tzinfo
 
-        dt = dt_datetime.now(tzinfo)
-
-        return cls(
-            dt.year,
-            dt.month,
-            dt.day,
-            dt.hour,
-            dt.minute,
-            dt.second,
-            dt.microsecond,
-            dt.tzinfo,
-            fold=getattr(dt, "fold", 0),
-        )
+        return cls.fromdatetime(dt_datetime.now(cls._normalize_tzinfo(tzinfo)))
 
     @classmethod
     def utcnow(cls) -> "Arrow":
@@ -251,26 +227,13 @@ class Arrow:
 
         if tzinfo is None:
             tzinfo = dt_datetime.now().astimezone().tzinfo
-        elif isinstance(tzinfo, str):
-            tzinfo = parser.TzinfoParser.parse(tzinfo)
 
         if not util.is_timestamp(timestamp):
             raise ValueError(f"The provided timestamp {timestamp!r} is invalid.")
 
         timestamp = util.normalize_timestamp(float(timestamp))
-        dt = dt_datetime.fromtimestamp(timestamp, tzinfo)
-
-        return cls(
-            dt.year,
-            dt.month,
-            dt.day,
-            dt.hour,
-            dt.minute,
-            dt.second,
-            dt.microsecond,
-            dt.tzinfo,
-            fold=getattr(dt, "fold", 0),
-        )
+        dt = dt_datetime.fromtimestamp(timestamp, cls._normalize_tzinfo(tzinfo))
+        return cls.fromdatetime(dt)
 
     @classmethod
     def utcfromtimestamp(cls, timestamp: Union[int, float, str]) -> "Arrow":
@@ -317,10 +280,16 @@ class Arrow:
         """
 
         if tzinfo is None:
-            if dt.tzinfo is None:
-                tzinfo = timezone.utc
-            else:
-                tzinfo = dt.tzinfo
+            tzinfo = cls._normalize_tzinfo(dt.tzinfo)
+            if dt.tzinfo is not None and tzinfo is not dt.tzinfo:
+                # pytz stores the chosen offset on tzinfo instead of using fold.
+                wall = dt.replace(tzinfo=tzinfo, fold=0)
+                offset = dt.utcoffset()
+                if wall.utcoffset() == offset == wall.replace(fold=1).utcoffset():
+                    # Avoid a UTC conversion outside datetime's range.
+                    dt = wall
+                else:
+                    dt = dt.astimezone(tzinfo)
 
         return cls(
             dt.year,
@@ -1083,22 +1052,7 @@ class Arrow:
 
         """
 
-        if not isinstance(tz, dt_tzinfo):
-            tz = parser.TzinfoParser.parse(tz)
-
-        dt = self._datetime.astimezone(tz)
-
-        return self.__class__(
-            dt.year,
-            dt.month,
-            dt.day,
-            dt.hour,
-            dt.minute,
-            dt.second,
-            dt.microsecond,
-            dt.tzinfo,
-            fold=getattr(dt, "fold", 0),
-        )
+        return self.fromdatetime(self._datetime.astimezone(self._normalize_tzinfo(tz)))
 
     # string output and formatting
 
@@ -1819,17 +1773,23 @@ class Arrow:
 
     # internal methods
     @staticmethod
-    def _get_tzinfo(tz_expr: Optional[TZ_EXPR]) -> dt_tzinfo:
-        """Get normalized tzinfo object from various inputs."""
+    def _normalize_tzinfo(tz_expr: Optional[TZ_EXPR]) -> dt_tzinfo:
         if tz_expr is None:
             return timezone.utc
-        if isinstance(tz_expr, dt_tzinfo):
-            return tz_expr
-        else:
-            try:
-                return parser.TzinfoParser.parse(tz_expr)
-            except parser.ParserError:
-                raise ValueError(f"{tz_expr!r} not recognized as a timezone.")
+        if isinstance(tz_expr, str):
+            return parser.TzinfoParser.parse(tz_expr)
+        # detect that tzinfo is a pytz object (issue #626)
+        if hasattr(tz_expr, "localize") and hasattr(tz_expr, "zone") and tz_expr.zone:
+            return parser.TzinfoParser.parse(tz_expr.zone)
+        return tz_expr
+
+    @classmethod
+    def _get_tzinfo(cls, tz_expr: Optional[TZ_EXPR]) -> dt_tzinfo:
+        """Get normalized tzinfo object from various inputs."""
+        try:
+            return cls._normalize_tzinfo(tz_expr)
+        except parser.ParserError:
+            raise ValueError(f"{tz_expr!r} not recognized as a timezone.")
 
     @classmethod
     def _get_datetime(
