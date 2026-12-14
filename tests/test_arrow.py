@@ -105,6 +105,41 @@ class TestTestArrowInit:
 
 
 class TestTestArrowFactory:
+    @pytest.mark.parametrize("provider", [ZoneInfo, tz.gettz, pytz.timezone])
+    @pytest.mark.parametrize("fold", [0, 1])
+    def test_convert_repeated_hour(self, mocker, provider, fold):
+        zone = provider("America/New_York")
+        instant = datetime(2024, 11, 3, 5 + fold, 30, tzinfo=timezone.utc)
+        utc = arrow.Arrow.fromdatetime(instant)
+        clock = mocker.patch("arrow.arrow.dt_datetime", wraps=datetime)
+        clock.now.side_effect = instant.astimezone
+
+        for result in (
+            utc.to(zone),
+            arrow.Arrow.fromtimestamp(instant.timestamp(), zone),
+            arrow.Arrow.now(zone),
+            arrow.Arrow.fromdatetime(instant.astimezone(zone)),
+        ):
+            assert result.fold == fold
+            assert result.utcoffset() == timedelta(hours=-4 - fold)
+            assert result.astimezone(timezone.utc) == instant
+
+    def test_pytz_wall_time_replacement(self):
+        zone = pytz.timezone("America/New_York")
+        wall = datetime(2024, 11, 3, 1, 30, fold=1)
+        utc = arrow.Arrow.fromdatetime(wall)
+        for result in (
+            arrow.Arrow(2024, 11, 3, 1, 30, tzinfo=zone, fold=1),
+            arrow.Arrow.fromdatetime(wall, zone),
+            arrow.Arrow.fromdatetime(utc.datetime, zone),
+            utc.replace(tzinfo=zone),
+        ):
+            assert result.naive == wall
+            assert result.utcoffset() == timedelta(hours=-5)
+
+        fixed = pytz.FixedOffset(90)
+        assert arrow.Arrow.fromdatetime(fixed.localize(wall)).tzinfo is fixed
+
     def test_now(self):
         result = arrow.Arrow.now()
 
