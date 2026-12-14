@@ -2037,6 +2037,23 @@ class TestArrowHumanize:
         with pytest.raises(ValueError):
             self.now.humanize(later108, granularity="years")
 
+    @pytest.mark.parametrize(
+        ("seconds", "only_distance", "expected"),
+        [
+            (-30, False, "0 days and 0 hours ago"),
+            (30, False, "in 0 days and 0 hours"),
+            (-30, True, "0 days and 0 hours"),
+        ],
+    )
+    def test_sub_granularity_direction(self, seconds, only_distance, expected):
+        reference = arrow.Arrow(2023, 1, 1)
+        assert (
+            reference.shift(seconds=seconds).humanize(
+                reference, granularity=["day", "hour"], only_distance=only_distance
+            )
+            == expected
+        )
+
     def test_multiple_granularity(self):
         assert self.now.humanize(granularity="second") == "just now"
         assert self.now.humanize(granularity=["second"]) == "just now"
