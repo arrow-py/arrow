@@ -1518,6 +1518,26 @@ class TestDateTimeParserMonthOrdinalDay:
             2013, 1, 11
         )
 
+    def test_german(self):
+        parser_ = parser.DateTimeParser("de-de")
+
+        assert parser_.parse("1. Januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 1)
+        assert parser_.parse("2. Januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 2)
+        assert parser_.parse("3. Januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 3)
+        assert parser_.parse("11. Januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 11)
+        assert parser_.parse("21. Januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 21)
+
+    def test_japanese_plain_digit_ordinal(self):
+        parser_ = parser.DateTimeParser("ja")
+
+        assert parser_.parse("3 1月 2013", "Do MMMM YYYY") == datetime(2013, 1, 3)
+        assert parser_.parse("11 1月 2013", "Do MMMM YYYY") == datetime(2013, 1, 11)
+
+    def test_danish(self):
+        parser_ = parser.DateTimeParser("da")
+
+        assert parser_.parse("3. januar 2013", "Do MMMM YYYY") == datetime(2013, 1, 3)
+
 
 @pytest.mark.usefixtures("dt_parser")
 class TestDateTimeParserSearchDate:
