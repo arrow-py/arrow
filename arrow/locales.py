@@ -172,6 +172,8 @@ class Locale:
                 if trunc(unit_value) != 0:
                     timeframe_value = trunc(unit_value)
                     break
+                if timeframe_value == 0 and unit_value != 0:
+                    timeframe_value = -1 if unit_value < 0 else 1
 
             # Note it doesn't matter the timeframe unit we use on the call, only the value
             humanized = self._format_relative(humanized, "seconds", timeframe_value)
