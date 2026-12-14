@@ -56,6 +56,9 @@ class TestUtil:
         full_datetime = "2019-06-23T13:12:42"
         assert not util.is_timestamp(full_datetime)
 
+        for non_finite in ("nan", "inf", "-inf", "NaN", "Infinity", float("nan"), float("inf"), float("-inf")):
+            assert not util.is_timestamp(non_finite)
+
     def test_validate_ordinal(self):
         timestamp_float = 1607066816.815537
         timestamp_int = int(timestamp_float)
