@@ -3066,6 +3066,8 @@ class MalayalamLocale(Locale):
         "hours": "{0} മണിക്കൂർ",
         "day": "ഒരു ദിവസം ",
         "days": "{0} ദിവസം ",
+        "week": "ഒരാഴ്ച",
+        "weeks": "{0} ആഴ്ച",
         "month": "ഒരു മാസം ",
         "months": "{0} മാസം ",
         "year": "ഒരു വർഷം ",
