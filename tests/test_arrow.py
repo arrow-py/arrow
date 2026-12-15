@@ -2356,6 +2356,13 @@ class TestArrowHumanizeTestsWithLocale:
         result = arw.humanize(self.datetime, locale="ru")
         assert result == "через 44 секунды"
 
+    def test_malayalam_weeks(self):
+        later = self.arrow.shift(weeks=1)
+        assert self.arrow.humanize(later, locale="ml") == "ഒരാഴ്ച മുമ്പ്"
+
+        later = self.arrow.shift(weeks=2)
+        assert self.arrow.humanize(later, locale="ml") == "2 ആഴ്ച മുമ്പ്"
+
     def test_years(self):
         arw = arrow.Arrow(2011, 7, 2)
 
@@ -2563,6 +2570,7 @@ def locale_list_with_weeks() -> List[str]:
         "la-va",
         "lt",
         "lt-lt",
+        "ml",
         "ms",
         "ms-my",
         "ms-bn",
