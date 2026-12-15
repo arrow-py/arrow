@@ -65,6 +65,9 @@ Some ISO 8601 compliant strings are recognized and parsed without a format strin
     >>> arrow.get('2013-09-30T15:34:00.000-07:00')
     <Arrow [2013-09-30T15:34:00-07:00]>
 
+    >>> arrow.get('2013-09-30t15:34:00Z')
+    <Arrow [2013-09-30T15:34:00+00:00]>
+
 Arrow objects can be instantiated directly too, with the same arguments as a datetime:
 
 .. code-block:: python

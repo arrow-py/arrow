@@ -273,7 +273,8 @@ class DateTimeParser:
             datetime_string = re.sub(r"\s+", " ", datetime_string.strip())
 
         has_space_divider = " " in datetime_string
-        has_t_divider = "T" in datetime_string
+        t_divider = "T" if "T" in datetime_string else "t"
+        has_t_divider = t_divider in datetime_string
 
         num_spaces = datetime_string.count(" ")
         if has_space_divider and num_spaces != 1 or has_t_divider and num_spaces > 0:
@@ -311,7 +312,7 @@ class DateTimeParser:
             if has_space_divider:
                 date_string, time_string = datetime_string.split(" ", 1)
             else:
-                date_string, time_string = datetime_string.split("T", 1)
+                date_string, time_string = datetime_string.split(t_divider, 1)
 
             time_parts = re.split(
                 r"[\+\-Z]", time_string, maxsplit=1, flags=re.IGNORECASE
