@@ -752,6 +752,20 @@ class TestDateTimeParserParse:
             with pytest.raises(ParserError):
                 self.parser.parse(fmt, "W")
 
+    @pytest.mark.parametrize(
+        ("value", "fmt"),
+        [
+            ("2011-W05-", "W"),
+            ("2011W05-", "W"),
+            ("2011-W05-T14:17:01", "WTHH:mm:ss"),
+        ],
+    )
+    def test_week_date_without_day_after_separator(self, value, fmt):
+        with pytest.raises(ParserError):
+            self.parser.parse(value, fmt)
+        with pytest.raises(ParserError):
+            self.parser.parse_iso(value)
+
     def test_parse_normalize_whitespace(self):
         assert self.parser.parse(
             "Jun 1 2005  1:33PM", "MMM D YYYY H:mmA", normalize_whitespace=True
