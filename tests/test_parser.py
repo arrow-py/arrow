@@ -988,6 +988,16 @@ class TestDateTimeParserISO:
             2013, 2, 3, 4, 5, 6, tzinfo=tz.tzoffset(None, 3600)
         )
 
+    @pytest.mark.parametrize("separator", ["T", "t", " "])
+    def test_iso_time_separator(self, separator):
+        result = self.parser.parse_iso(f"2013-02-03{separator}04:05:06Z")
+        assert result == datetime(2013, 2, 3, 4, 5, 6, tzinfo=timezone.utc)
+
+    def test_iso_lowercase_separator_with_offset(self):
+        assert self.parser.parse_iso("2013-02-03t04:05:06+01:30") == datetime(
+            2013, 2, 3, 4, 5, 6, tzinfo=timezone(timedelta(hours=1, minutes=30))
+        )
+
     def test_YYYY_MM_DDTHH_mm_ss(self):
         assert self.parser.parse_iso("2013-02-03T04:05:06") == datetime(
             2013, 2, 3, 4, 5, 6
