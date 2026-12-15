@@ -172,7 +172,7 @@ class DateTimeParser:
         r"^(\d{2})(?:\:?(\d{2}))?(?:\:?(\d{2}))?(?:([\.\,])(\d+))?$"
     )
     _WEEK_DATE_RE: ClassVar[Pattern[str]] = re.compile(
-        r"(?P<year>\d{4})[\-]?W(?P<week>\d{2})[\-]?(?P<day>\d)?"
+        r"(?P<year>\d{4})-?W(?P<week>\d{2})(?:-?(?P<day>\d))?"
     )
 
     _BASE_INPUT_RE_MAP: ClassVar[Dict[_FORMAT_TYPE, Pattern[str]]] = {
