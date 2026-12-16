@@ -1385,6 +1385,10 @@ class TestDateTimeParserMonthName:
 
         assert parser_.parse("2013-Janvier-01", "YYYY-MMMM-DD") == datetime(2013, 1, 1)
 
+    def test_hindi_april(self):
+        parser_ = parser.DateTimeParser("hi-in")
+        assert parser_.parse("5 अप्रैल 2024", "D MMMM YYYY") == datetime(2024, 4, 5)
+
     def test_localized_month_abbreviation(self):
         parser_ = parser.DateTimeParser("it-it")
 
