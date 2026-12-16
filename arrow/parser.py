@@ -30,7 +30,7 @@ except ImportError:
 
 from arrow import locales
 from arrow.constants import DEFAULT_LOCALE
-from arrow.util import next_weekday, normalize_timestamp
+from arrow.util import next_weekday, normalize_timestamp, timestamp_to_datetime
 
 
 class ParserError(ValueError):
@@ -725,12 +725,12 @@ class DateTimeParser:
         timestamp = parts.get("timestamp")
 
         if timestamp is not None:
-            return datetime.fromtimestamp(timestamp, tz=timezone.utc)
+            return timestamp_to_datetime(timestamp, tz=timezone.utc)
 
         expanded_timestamp = parts.get("expanded_timestamp")
 
         if expanded_timestamp is not None:
-            return datetime.fromtimestamp(
+            return timestamp_to_datetime(
                 normalize_timestamp(expanded_timestamp),
                 tz=timezone.utc,
             )

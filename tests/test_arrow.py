@@ -21,6 +21,22 @@ from arrow import arrow, locales
 from .utils import assert_datetime_equality
 
 
+def test_negative_timestamp_fraction():
+    expected = datetime(1969, 12, 31, 23, 59, 59, 750000, tzinfo=timezone.utc)
+    assert arrow.Arrow.utcfromtimestamp(-0.25).datetime == expected
+    assert arrow.Arrow.fromtimestamp(-0.25, timezone.utc).datetime == expected
+
+
+@pytest.mark.parametrize("hour, fold", [(5, 0), (6, 1)])
+def test_negative_timestamp_dst_fold(hour, fold):
+    epoch = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    instant = datetime(1969, 10, 26, hour, 30, tzinfo=timezone.utc)
+    zone = ZoneInfo("America/New_York")
+    result = arrow.Arrow.fromtimestamp((instant - epoch).total_seconds(), zone)
+    assert (result.hour, result.minute, result.fold) == (1, 30, fold)
+    assert result.datetime.astimezone(timezone.utc) == instant
+
+
 class TestTestArrowInit:
     def test_init_bad_input(self):
         with pytest.raises(TypeError):
