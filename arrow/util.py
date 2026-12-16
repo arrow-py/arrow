@@ -67,6 +67,15 @@ def validate_ordinal(value: Any) -> None:
         raise ValueError(f"Ordinal {value} is out of range.")
 
 
+def timestamp_to_datetime(timestamp: float, tz: datetime.tzinfo) -> datetime.datetime:
+    """Convert Unix seconds, including pre-epoch times unsupported on Windows."""
+    if timestamp < 0:
+        epoch = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+        # Add elapsed time in UTC before applying historical offsets and folds.
+        return (epoch + datetime.timedelta(seconds=timestamp)).astimezone(tz)
+    return datetime.datetime.fromtimestamp(timestamp, tz)
+
+
 def normalize_timestamp(timestamp: float) -> float:
     """Normalize millisecond and microsecond timestamps into normal timestamps."""
     if timestamp > MAX_TIMESTAMP:

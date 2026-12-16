@@ -1,5 +1,4 @@
 import calendar
-import os
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -244,22 +243,21 @@ class TestDateTimeParserParse:
         with pytest.raises(ParserError):
             self.parser.parse(".1565982019", "X")
 
-    # NOTE: negative timestamps cannot be handled by datetime on Windows
-    # Must use timedelta to handle them: https://stackoverflow.com/questions/36179914
-    @pytest.mark.skipif(
-        os.name == "nt", reason="negative timestamps are not supported on Windows"
-    )
     def test_parse_negative_timestamp(self):
         # regression test for issue #662
         tz_utc = tz.tzutc()
         float_timestamp = time.time()
         int_timestamp = int(float_timestamp)
         negative_int_timestamp = -int_timestamp
-        self.expected = datetime.fromtimestamp(negative_int_timestamp, tz=tz_utc)
+        self.expected = datetime(1970, 1, 1, tzinfo=tz_utc) + timedelta(
+            seconds=negative_int_timestamp
+        )
         assert self.parser.parse(f"{negative_int_timestamp:d}", "X") == self.expected
 
         negative_float_timestamp = -float_timestamp
-        self.expected = datetime.fromtimestamp(negative_float_timestamp, tz=tz_utc)
+        self.expected = datetime(1970, 1, 1, tzinfo=tz_utc) + timedelta(
+            seconds=negative_float_timestamp
+        )
         assert self.parser.parse(f"{negative_float_timestamp:f}", "X") == self.expected
 
     def test_parse_expanded_timestamp(self):

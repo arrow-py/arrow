@@ -258,7 +258,7 @@ class Arrow:
             raise ValueError(f"The provided timestamp {timestamp!r} is invalid.")
 
         timestamp = util.normalize_timestamp(float(timestamp))
-        dt = dt_datetime.fromtimestamp(timestamp, tzinfo)
+        dt = util.timestamp_to_datetime(timestamp, tzinfo)
 
         return cls(
             dt.year,
@@ -284,7 +284,7 @@ class Arrow:
             raise ValueError(f"The provided timestamp {timestamp!r} is invalid.")
 
         timestamp = util.normalize_timestamp(float(timestamp))
-        dt = dt_datetime.fromtimestamp(timestamp, timezone.utc)
+        dt = util.timestamp_to_datetime(timestamp, timezone.utc)
 
         return cls(
             dt.year,
