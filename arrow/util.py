@@ -67,7 +67,9 @@ def validate_ordinal(value: Any) -> None:
         raise ValueError(f"Ordinal {value} is out of range.")
 
 
-def timestamp_to_datetime(timestamp: float, tz: datetime.tzinfo) -> datetime.datetime:
+def timestamp_to_datetime(
+    timestamp: float, tz: Optional[datetime.tzinfo]
+) -> datetime.datetime:
     """Convert Unix seconds, including pre-epoch times unsupported on Windows."""
     if timestamp < 0:
         epoch = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
