@@ -570,6 +570,15 @@ class TestMalteseLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestHindiLocale:
+    def test_format_april(self):
+        date = arrow.Arrow(2024, 4, 5)
+        assert date.format("D MMMM YYYY", locale="hi") == "5 अप्रैल 2024"
+
+    def test_relative_spacing(self):
+        assert self.locale.describe("minute", -1) == "एक मिनट पहले"
+        assert self.locale.describe("months", 2) == "2 महीने बाद"
+        assert self.locale.describe("years", -2) == "2 साल पहले"
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("hours", 2) == "2 घंटे"
         assert self.locale._format_timeframe("hour", 0) == "एक घंटा"
