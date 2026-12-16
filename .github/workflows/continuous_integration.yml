@@ -28,6 +28,8 @@ jobs:
           - os: ubuntu-latest
             path: ~/.cache/pip
           - os: macos-latest
+            # Avoid hosted ARM queue cancellations on PRs. Master and scheduled runs retain ARM.
+            runner: ${{ github.event_name == 'pull_request' && 'macos-26-intel' || 'macos-latest' }}
             path: ~/Library/Caches/pip
           - os: windows-latest
             path: ~\AppData\Local\pip\Cache
@@ -37,8 +39,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ matrix.path }}
-          key: ${{ runner.os }}-${{ matrix.python-version }}-pip-${{ hashFiles('**/requirements*.txt') }}
-          restore-keys: ${{ runner.os }}-${{ matrix.python-version }}-pip-
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-pip-${{ hashFiles('**/requirements*.txt') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-${{ matrix.python-version }}-pip-
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
