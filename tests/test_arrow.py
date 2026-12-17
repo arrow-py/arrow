@@ -1143,6 +1143,64 @@ class TestArrowRange:
 
 
 class TestArrowSpanRange:
+    @pytest.mark.parametrize(
+        "frame, start, end, boundary",
+        [
+            ("month", (2026, 1, 31), (2026, 5, 1), (2026, 3, 31)),
+            ("months", (2026, 1, 31), (2026, 5, 1), (2026, 3, 31)),
+            ("quarter", (2025, 11, 30), (2026, 6, 1), (2026, 5, 30)),
+            ("year", (2024, 2, 29), (2028, 3, 1), (2028, 2, 29)),
+        ],
+    )
+    def test_exact_calendar_anchor(self, frame, start, end, boundary):
+        spans = list(
+            arrow.Arrow.span_range(
+                frame, arrow.Arrow(*start), arrow.Arrow(*end), exact=True
+            )
+        )
+        tick = timedelta(microseconds=1)
+        assert spans[0][0] == arrow.Arrow(*start)
+        assert spans[-1][1] + tick == arrow.Arrow(*end)
+        assert arrow.Arrow(*boundary) in [left for left, _ in spans]
+        for (_, prev), (following, _) in zip(spans, spans[1:]):
+            assert prev + tick == following
+
+    @pytest.mark.parametrize("bounds", ["[)", "[]", "(]", "()"])
+    def test_exact_end_inside_clipped_month(self, bounds):
+        start = arrow.Arrow(2026, 1, 31, 12)
+        end = arrow.Arrow(2026, 3, 29, 12)
+        mid = arrow.Arrow(2026, 2, 28, 12)
+        left = timedelta(microseconds=int(bounds[0] == "("))
+        right = timedelta(microseconds=int(bounds[1] == ")"))
+        spans = list(
+            arrow.Arrow.span_range("month", start, end, bounds=bounds, exact=True)
+        )
+        assert spans == [(start + left, mid - right), (mid + left, end - right)]
+
+    def test_exact_calendar_empty_open_span(self):
+        start = arrow.Arrow(2026, 1, 31)
+        end = start.shift(microseconds=1)
+        assert not list(
+            arrow.Arrow.span_range("month", start, end, bounds="()", exact=True)
+        )
+
+    @pytest.mark.parametrize("limit", [0, 1, 2])
+    def test_exact_calendar_limit(self, limit):
+        spans = list(
+            arrow.Arrow.span_range(
+                "month",
+                arrow.Arrow(2026, 1, 31),
+                arrow.Arrow(2027, 1, 1),
+                limit=limit,
+                exact=True,
+            )
+        )
+        assert len(spans) == limit
+        if limit:
+            assert spans[-1][1] + timedelta(microseconds=1) == arrow.Arrow(
+                2026, 1, 31
+            ).shift(months=limit)
+
     def test_year(self):
         result = list(
             arrow.Arrow.span_range("year", datetime(2013, 2, 1), datetime(2016, 3, 31))
