@@ -665,7 +665,9 @@ class Arrow:
             If the bounds are not specified, the default bound '[)' is used.
         :param exact: (optional) whether to have the first timespan start exactly
             at the time specified by ``start`` and the final span truncated
-            so as not to extend beyond ``end``.
+            so as not to extend beyond ``end``. Exact month, quarter and year
+            boundaries are calculated from the original start date. For example,
+            monthly spans starting on January 31 return to March 31 after February.
 
         **NOTE**: The ``end`` or ``limit`` must be provided.  Call with ``end`` alone to
         return the entire range.  Call with ``limit`` alone to return a maximum # of results from
@@ -704,6 +706,24 @@ class Arrow:
         tzinfo = cls._get_tzinfo(start.tzinfo if tz is None else tz)
         start = cls.fromdatetime(start, tzinfo).span(frame, exact=exact)[0]
         end = cls.fromdatetime(end, tzinfo)
+        if exact and cls._get_frames(frame)[0] in ("month", "quarter", "year"):
+            # Anchor both sides to the original date. Shifting from a clipped
+            # February boundary would otherwise lose days at the end of March.
+            util.validate_bounds(bounds)
+            left = start
+            count = 0
+            while left < end and (limit is None or count < limit):
+                count += 1
+                right = min(
+                    start.span(frame, count=count, bounds="[]", exact=True)[1], end
+                )
+                floor = left if bounds[0] == "[" else left.shift(microseconds=1)
+                ceil = right if bounds[1] == "]" else right.shift(microseconds=-1)
+                if floor <= ceil:
+                    yield floor, ceil
+                left = right
+            return
+
         _range = cls.range(frame, start, end, tz, limit)
         if not exact:
             for r in _range:
