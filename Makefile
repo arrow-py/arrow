@@ -14,7 +14,7 @@ build36 build37 build38 build39 build310 build311 build312 build313 build314: cl
 	$(PYTHON_VER) -m venv venv
 	. venv/bin/activate; \
 	pip install -U pip setuptools wheel; \
-	pip install pre-commit -r requirements/requirements-tests.txt; \
+	pip install -r requirements/requirements-tests.txt; \
 	pip install -r requirements/requirements-docs.txt; \
 	pre-commit install
 

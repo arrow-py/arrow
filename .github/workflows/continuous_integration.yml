@@ -31,6 +31,10 @@ jobs:
             path: ~/Library/Caches/pip
           - os: windows-latest
             path: ~\AppData\Local\pip\Cache
+          # PyPy 8.0.1 on Windows repeatedly truncates pip downloads.
+          - os: windows-latest
+            python-version: "pypy-3.11"
+            interpreter: "pypy3.11-v7.3.23"
     steps:
       - uses: actions/checkout@v6
       - name: Cache pip
@@ -42,7 +46,7 @@ jobs:
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.interpreter || matrix.python-version }}
       - name: Install dependencies
         run: |
           pip install -U pip setuptools wheel

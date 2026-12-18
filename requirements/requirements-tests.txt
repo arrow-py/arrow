@@ -1,5 +1,6 @@
 -r requirements.txt
 dateparser==1.*
+pre-commit
 pytest
 pytest-cov
 pytest-mock
