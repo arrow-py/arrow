@@ -526,6 +526,9 @@ class Arrow:
 
         Supported frame values: year, quarter, month, week, day, hour, minute, second.
 
+        For hourly and smaller frames, ambiguous endpoints preserve the
+        input's ``fold`` during a repeated hour.
+
         Usage::
 
             >>> arrow.utcnow()
@@ -592,6 +595,14 @@ class Arrow:
 
         if bounds[1] == ")":
             ceil = ceil.shift(microseconds=-1)
+
+        # Constructing a datetime and shifting bounds both reset fold.
+        # Only restore it on endpoints still in the repeated interval.
+        if self.fold and frame_absolute in ("hour", "minute", "second", "microsecond"):
+            if floor.ambiguous:
+                floor = floor.replace(fold=1)
+            if ceil.ambiguous:
+                ceil = ceil.replace(fold=1)
 
         return floor, ceil
 
