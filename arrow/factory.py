@@ -38,6 +38,7 @@ class ArrowFactory:
         locale: str = DEFAULT_LOCALE,
         tzinfo: Optional[TZ_EXPR] = None,
         normalize_whitespace: bool = False,
+        locale_year: bool = False,
     ) -> Arrow: ...  # pragma: no cover
 
     @overload
@@ -58,6 +59,7 @@ class ArrowFactory:
         locale: str = DEFAULT_LOCALE,
         tzinfo: Optional[TZ_EXPR] = None,
         normalize_whitespace: bool = False,
+        locale_year: bool = False,
     ) -> Arrow: ...  # pragma: no cover
 
     @overload
@@ -69,6 +71,7 @@ class ArrowFactory:
         locale: str = DEFAULT_LOCALE,
         tzinfo: Optional[TZ_EXPR] = None,
         normalize_whitespace: bool = False,
+        locale_year: bool = False,
     ) -> Arrow: ...  # pragma: no cover
 
     @overload
@@ -80,6 +83,7 @@ class ArrowFactory:
         locale: str = DEFAULT_LOCALE,
         tzinfo: Optional[TZ_EXPR] = None,
         normalize_whitespace: bool = False,
+        locale_year: bool = False,
     ) -> Arrow: ...  # pragma: no cover
 
     def get(self, *args: Any, **kwargs: Any) -> Arrow:
@@ -92,6 +96,8 @@ class ArrowFactory:
         :param normalize_whitespace: (optional) a ``bool`` specifying whether or not to normalize
             redundant whitespace (spaces, tabs, and newlines) in a datetime string before parsing.
             Defaults to false.
+        :param locale_year: (optional) a ``bool`` specifying whether to convert a localized ``YYYY``
+            year to the Gregorian calendar when parsing an explicit format. Defaults to false.
 
         Usage::
 
@@ -190,6 +196,7 @@ class ArrowFactory:
         locale = kwargs.pop("locale", DEFAULT_LOCALE)
         tz = kwargs.get("tzinfo", None)
         normalize_whitespace = kwargs.pop("normalize_whitespace", False)
+        locale_year = kwargs.pop("locale_year", False)
 
         # if kwargs given, send to constructor unless only tzinfo provided
         if len(kwargs) > 1:
@@ -283,7 +290,7 @@ class ArrowFactory:
             # (str, format) -> parse @ tzinfo
             elif isinstance(arg_1, str) and isinstance(arg_2, (str, list)):
                 dt = parser.DateTimeParser(locale).parse(
-                    args[0], args[1], normalize_whitespace
+                    args[0], args[1], normalize_whitespace, locale_year
                 )
                 return self.type.fromdatetime(dt, tzinfo=tz)
 

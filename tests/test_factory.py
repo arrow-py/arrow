@@ -367,6 +367,34 @@ class TestGet:
         res = self.factory.get(locale="ja")
         assert res.tzinfo == timezone.utc
 
+    @pytest.mark.parametrize("locale", ["th", "lo"])
+    @pytest.mark.parametrize("year,month,day", [(2024, 1, 18), (2024, 2, 29)])
+    def test_locale_year(self, locale, year, month, day):
+        fmt = "DD MMMM YYYY"
+        original = self.factory.get(year, month, day)
+        text = original.format(fmt, locale=locale)
+
+        if day == 29:
+            with pytest.raises(ValueError, match="day is out of range"):
+                self.factory.get(text, fmt, locale=locale)
+        else:
+            assert self.factory.get(text, fmt, locale=locale).year == year + 543
+        result = self.factory.get(text, fmt, locale=locale, locale_year=True)
+        assert result.date() == date(year, month, day)
+
+    def test_locale_year_is_opt_in_and_format_specific(self):
+        assert self.factory.get(
+            "2024-02-29", locale="th", locale_year=True
+        ).date() == date(2024, 2, 29)
+        result = self.factory.get(
+            "29 February 2024", "DD MMMM YYYY", locale="en", locale_year=True
+        )
+        assert result.date() == date(2024, 2, 29)
+        result = self.factory.get(
+            "29 February 2024", ["MM/DD/YYYY", "DD MMMM YYYY"], locale_year=True
+        )
+        assert result.date() == date(2024, 2, 29)
+
     def test_locale_with_tzinfo(self):
         res = self.factory.get(locale="ja", tzinfo=ZoneInfo("Asia/Tokyo"))
         assert res.tzinfo == ZoneInfo("Asia/Tokyo")

@@ -26,6 +26,7 @@ def get(
     locale: str = DEFAULT_LOCALE,
     tzinfo: Optional[TZ_EXPR] = None,
     normalize_whitespace: bool = False,
+    locale_year: bool = False,
 ) -> Arrow: ...  # pragma: no cover
 
 
@@ -35,6 +36,7 @@ def get(
     locale: str = DEFAULT_LOCALE,
     tzinfo: Optional[TZ_EXPR] = None,
     normalize_whitespace: bool = False,
+    locale_year: bool = False,
 ) -> Arrow: ...  # pragma: no cover
 
 
@@ -55,6 +57,7 @@ def get(
     locale: str = DEFAULT_LOCALE,
     tzinfo: Optional[TZ_EXPR] = None,
     normalize_whitespace: bool = False,
+    locale_year: bool = False,
 ) -> Arrow: ...  # pragma: no cover
 
 
@@ -66,6 +69,7 @@ def get(
     locale: str = DEFAULT_LOCALE,
     tzinfo: Optional[TZ_EXPR] = None,
     normalize_whitespace: bool = False,
+    locale_year: bool = False,
 ) -> Arrow: ...  # pragma: no cover
 
 
@@ -77,6 +81,7 @@ def get(
     locale: str = DEFAULT_LOCALE,
     tzinfo: Optional[TZ_EXPR] = None,
     normalize_whitespace: bool = False,
+    locale_year: bool = False,
 ) -> Arrow: ...  # pragma: no cover
 
 
