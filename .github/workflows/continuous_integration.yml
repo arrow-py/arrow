@@ -31,10 +31,10 @@ jobs:
             path: ~/Library/Caches/pip
           - os: windows-latest
             path: ~\AppData\Local\pip\Cache
-          # PyPy 8.0.1 on Windows repeatedly truncates pip downloads.
+          # Use a CPython-hosted installer to avoid truncated pip downloads on Windows PyPy.
           - os: windows-latest
             python-version: "pypy-3.11"
-            interpreter: "pypy3.11-v7.3.23"
+            use-uv: true
     steps:
       - uses: actions/checkout@v6
       - name: Cache pip
@@ -46,13 +46,21 @@ jobs:
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:
-          python-version: ${{ matrix.interpreter || matrix.python-version }}
+          python-version: ${{ matrix.python-version }}
+      - name: Install tox for Windows PyPy
+        if: matrix.use-uv
+        run: py -3 -m pip install tox tox-uv
       - name: Install dependencies
+        if: ${{ !matrix.use-uv }}
         run: |
           pip install -U pip setuptools wheel
           pip install -U tox tox-gh-actions
       - name: Test with tox
+        if: ${{ !matrix.use-uv }}
         run: tox
+      - name: Test Windows PyPy with tox-uv
+        if: matrix.use-uv
+        run: py -3 -m tox -e pypy3 --override "testenv:pypy3.base_python=$env:pythonLocation\python.exe"
       - name: Upload coverage to Codecov
         if: ${{ success() }}
         uses: codecov/codecov-action@v5
