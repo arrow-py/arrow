@@ -1643,6 +1643,16 @@ class TestArrowSpan:
         assert floor.to("UTC") <= instant.to("UTC") <= ceil.to("UTC")
         assert floor.fold == ceil.fold == fold
 
+    def test_span_partially_repeated_hour(self):
+        # Lord Howe rolls back from 02:00 to 01:30. Only the end repeats.
+        instant = arrow.Arrow(2024, 4, 7, 1, 45, tzinfo="Australia/Lord_Howe", fold=1)
+        floor, ceil = instant.span("hour")
+
+        assert floor.fold == 0
+        assert ceil.fold == 1
+        assert floor.to("UTC") == arrow.Arrow(2024, 4, 6, 14)
+        assert ceil.to("UTC") == arrow.Arrow(2024, 4, 6, 15, 29, 59, 999999)
+
     def test_span_repeated_hour_inclusive_end(self):
         instant = arrow.Arrow(2024, 11, 3, 1, 30, tzinfo="America/New_York", fold=1)
         floor, ceil = instant.span("hour", bounds="(]")

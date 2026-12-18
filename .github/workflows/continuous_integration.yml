@@ -11,7 +11,7 @@ on:
 jobs:
   unit-tests:
     name: ${{ matrix.os }} (${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +20,13 @@ jobs:
         include:
           - os: ubuntu-latest
             path: ~/.cache/pip
+          # setup-python has no Ubuntu 26.04 builds for these versions.
+          - os: ubuntu-latest
+            python-version: "3.8"
+            runner: ubuntu-24.04
+          - os: ubuntu-latest
+            python-version: "3.9"
+            runner: ubuntu-24.04
           - os: macos-latest
             path: ~/Library/Caches/pip
           - os: windows-latest
