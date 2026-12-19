@@ -79,6 +79,7 @@ class Locale:
     """Represents locale-specific data and functionality."""
 
     names: ClassVar[List[str]] = []
+    BE_OFFSET: ClassVar[int] = 0
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, _TimeFrameElements]] = {
         "now": "",

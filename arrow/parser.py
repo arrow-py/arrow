@@ -375,6 +375,7 @@ class DateTimeParser:
         datetime_string: str,
         fmt: Union[List[str], str],
         normalize_whitespace: bool = False,
+        locale_year: bool = False,
     ) -> datetime:
         """
         Parses a datetime string using a specified format.
@@ -382,6 +383,7 @@ class DateTimeParser:
         :param datetime_string: The datetime string to parse.
         :param fmt: The format string or list of format strings to use for parsing.
         :param normalize_whitespace: Whether to normalize whitespace in the datetime string (default is False).
+        :param locale_year: Whether to convert localized ``YYYY`` years to the Gregorian calendar.
         :type datetime_string: str
         :type fmt: Union[List[str], str]
         :type normalize_whitespace: bool
@@ -401,7 +403,7 @@ class DateTimeParser:
             datetime_string = re.sub(r"\s+", " ", datetime_string)
 
         if isinstance(fmt, list):
-            return self._parse_multiformat(datetime_string, fmt)
+            return self._parse_multiformat(datetime_string, fmt, locale_year)
 
         try:
             fmt_tokens: List[_FORMAT_TYPE]
@@ -435,6 +437,9 @@ class DateTimeParser:
                 )
 
             self._parse_token(token, value, parts)  # type: ignore[arg-type]
+
+        if locale_year and "YYYY" in fmt_tokens:
+            parts["year"] -= self.locale.BE_OFFSET
 
         return self._build_datetime(parts)
 
@@ -827,7 +832,9 @@ class DateTimeParser:
             + increment
         )
 
-    def _parse_multiformat(self, string: str, formats: Iterable[str]) -> datetime:
+    def _parse_multiformat(
+        self, string: str, formats: Iterable[str], locale_year: bool = False
+    ) -> datetime:
         """
         Parse a date and time string using multiple formats.
 
@@ -847,7 +854,7 @@ class DateTimeParser:
 
         for fmt in formats:
             try:
-                _datetime = self.parse(string, fmt)
+                _datetime = self.parse(string, fmt, locale_year=locale_year)
                 break
             except ParserMatchError:
                 pass
