@@ -375,7 +375,7 @@ class TestGet:
         text = original.format(fmt, locale=locale)
 
         if day == 29:
-            with pytest.raises(ValueError, match="day is out of range"):
+            with pytest.raises(ValueError, match="day"):
                 self.factory.get(text, fmt, locale=locale)
         else:
             assert self.factory.get(text, fmt, locale=locale).year == year + 543

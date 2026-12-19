@@ -257,7 +257,6 @@ class DateTimeParser:
 
         :param datetime_string: The datetime string to parse.
         :param normalize_whitespace: Whether to normalize whitespace in the datetime string (default is False).
-        :param locale_year: Whether to convert localized ``YYYY`` years to the Gregorian calendar.
         :type datetime_string: str
         :type normalize_whitespace: bool
         :returns: The parsed datetime object.
@@ -384,6 +383,7 @@ class DateTimeParser:
         :param datetime_string: The datetime string to parse.
         :param fmt: The format string or list of format strings to use for parsing.
         :param normalize_whitespace: Whether to normalize whitespace in the datetime string (default is False).
+        :param locale_year: Whether to convert localized ``YYYY`` years to the Gregorian calendar.
         :type datetime_string: str
         :type fmt: Union[List[str], str]
         :type normalize_whitespace: bool
