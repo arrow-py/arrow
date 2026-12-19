@@ -316,6 +316,17 @@ class TestArrowAttribute:
 
         assert ambiguous_dt.ambiguous
 
+    @pytest.mark.parametrize("fold", [0, 1])
+    def test_ambiguous_distinguishes_gaps_from_repeated_times(self, fold):
+        zone = ZoneInfo("America/New_York")
+        gap = arrow.Arrow(2024, 3, 10, 2, 30, tzinfo=zone, fold=fold)
+        repeated = arrow.Arrow(2024, 11, 3, 1, 30, tzinfo=zone, fold=fold)
+
+        assert gap.imaginary
+        assert not gap.ambiguous
+        assert not repeated.imaginary
+        assert repeated.ambiguous
+
     def test_getattr_imaginary(self):
         assert not self.now.imaginary
 
