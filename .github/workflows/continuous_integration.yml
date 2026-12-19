@@ -69,7 +69,7 @@ jobs:
           path: ~/.cache/pre-commit
           key: ${{ runner.os }}-pre-commit-${{ hashFiles('**/.pre-commit-config.yaml') }}
           restore-keys: ${{ runner.os }}-pre-commit-
-      - name: Set up Python ${{ runner.python-version }}
+      - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.11"
