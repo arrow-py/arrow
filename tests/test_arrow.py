@@ -2037,6 +2037,22 @@ class TestArrowHumanize:
         with pytest.raises(ValueError):
             self.now.humanize(later108, granularity="years")
 
+    @pytest.mark.parametrize(
+        "locale, future, past",
+        [
+            ("zh", "1个季度后", "2个季度前"),
+            ("zh-cn", "1个季度后", "2个季度前"),
+            ("zh-tw", "1個季度後", "2個季度前"),
+            ("zh-hk", "1個季度後", "2個季度前"),
+        ],
+    )
+    def test_chinese_quarter_granularity(self, locale, future, past):
+        start = arrow.Arrow(2025, 1, 1)
+        later = start.shift(months=4)
+        much_later = start.shift(months=7)
+        assert later.humanize(start, locale=locale, granularity="quarter") == future
+        assert start.humanize(much_later, locale=locale, granularity="quarter") == past
+
     def test_multiple_granularity(self):
         assert self.now.humanize(granularity="second") == "just now"
         assert self.now.humanize(granularity=["second"]) == "just now"

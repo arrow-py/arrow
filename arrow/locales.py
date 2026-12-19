@@ -966,6 +966,8 @@ class ChineseCNLocale(Locale):
         "weeks": "{0}周",
         "month": "1个月",
         "months": "{0}个月",
+        "quarter": "1个季度",
+        "quarters": "{0}个季度",
         "year": "1年",
         "years": "{0}年",
     }
@@ -1035,6 +1037,8 @@ class ChineseTWLocale(Locale):
         "weeks": "{0}週",
         "month": "1個月",
         "months": "{0}個月",
+        "quarter": "1個季度",
+        "quarters": "{0}個季度",
         "year": "1年",
         "years": "{0}年",
     }
@@ -1094,6 +1098,8 @@ class HongKongLocale(Locale):
         "weeks": "{0}星期",
         "month": "1個月",
         "months": "{0}個月",
+        "quarter": "1個季度",
+        "quarters": "{0}個季度",
         "year": "1年",
         "years": "{0}年",
     }
