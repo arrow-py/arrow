@@ -925,7 +925,8 @@ class Arrow:
 
         """
 
-        return dateutil_tz.datetime_ambiguous(self._datetime)
+        # ZoneInfo uses fold to select an offset in gaps as well as overlaps.
+        return dateutil_tz.datetime_ambiguous(self._datetime) and not self.imaginary
 
     @property
     def imaginary(self) -> bool:
