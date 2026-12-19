@@ -91,7 +91,9 @@ class TestModule:
 
 
 class TestCustomLocale:
-    def test_custom_locale_subclass(self):
+    def test_custom_locale_subclass(self, monkeypatch):
+        monkeypatch.setattr(locales, "_locale_map", locales._locale_map.copy())
+
         class CustomLocale1(locales.Locale):
             names = ["foo", "foo-BAR"]
 
