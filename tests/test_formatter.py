@@ -137,6 +137,17 @@ class TestFormatterFormatToken:
         result = self.formatter._format_token(dt, "ZZZ")
         assert result == abbreviation
 
+    def test_missing_timezone_name(self):
+        dt = datetime(2013, 1, 1)
+        assert self.formatter._format_token(dt, "ZZZ") == ""
+        assert self.formatter.format(dt, "HH:mm (ZZZ)") == "00:00 ()"
+
+    def test_missing_meridian(self, mocker):
+        mocker.patch.object(self.formatter.locale, "meridian", return_value=None)
+        dt = datetime(2013, 1, 1, 11)
+        assert self.formatter._format_token(dt, "a") == ""
+        assert self.formatter.format(dt, "hh:mmA") == "11:00"
+
     def test_am_pm(self):
         dt = datetime(2012, 1, 1, 11)
         assert self.formatter._format_token(dt, "a") == "am"
@@ -156,8 +167,8 @@ class TestFormatterFormatToken:
 
     def test_nonsense(self):
         dt = datetime(2012, 1, 1, 11)
-        assert self.formatter._format_token(dt, None) is None
-        assert self.formatter._format_token(dt, "NONSENSE") is None
+        assert self.formatter._format_token(dt, None) == ""
+        assert self.formatter._format_token(dt, "NONSENSE") == ""
 
     def test_escape(self):
         assert (

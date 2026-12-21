@@ -35,12 +35,9 @@ class DateTimeFormatter:
         self.locale = locales.get_locale(locale)
 
     def format(cls, dt: datetime, fmt: str) -> str:
-        # FIXME: _format_token() is nullable
-        return cls._FORMAT_RE.sub(
-            lambda m: cast(str, cls._format_token(dt, m.group(0))), fmt
-        )
+        return cls._FORMAT_RE.sub(lambda m: cls._format_token(dt, m.group(0)), fmt)
 
-    def _format_token(self, dt: datetime, token: Optional[str]) -> Optional[str]:
+    def _format_token(self, dt: datetime, token: Optional[str]) -> str:
         if token and token.startswith("[") and token.endswith("]"):
             return token[1:-1]
 
@@ -116,7 +113,7 @@ class DateTimeFormatter:
             return f"{dt.timestamp() * 1_000_000:.0f}"
 
         if token == "ZZZ":
-            return dt.tzname()
+            return dt.tzname() or ""
 
         if token in ["ZZ", "Z"]:
             separator = ":" if token == "ZZ" else ""
@@ -133,8 +130,10 @@ class DateTimeFormatter:
             return f"{sign}{hour:02d}{separator}{minute:02d}"
 
         if token in ("a", "A"):
-            return self.locale.meridian(dt.hour, token)
+            return self.locale.meridian(dt.hour, token) or ""
 
         if token == "W":
             year, week, day = dt.isocalendar()
             return f"{year}-W{week:02d}-{day}"
+
+        return ""
