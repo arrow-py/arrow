@@ -1141,6 +1141,68 @@ class TestArrowRange:
             arrow.Arrow(2016, 2, 29),
         ]
 
+    def test_range_day_restores_time_after_dst_gap_at_midnight(self):
+        # regression test for issue #1456
+        # In America/Santiago, 2024-09-08 00:00 does not exist.
+        start = arrow.Arrow(2024, 9, 6, tzinfo="America/Santiago")
+        result = list(arrow.Arrow.range("day", start, limit=5))
+
+        assert result == [start.shift(days=k) for k in range(5)]
+        assert [r.format("MM-DD HH:mm") for r in result] == [
+            "09-06 00:00",
+            "09-07 00:00",
+            "09-08 01:00",
+            "09-09 00:00",
+            "09-10 00:00",
+        ]
+
+        cairo = arrow.Arrow(2024, 4, 24, tzinfo="Africa/Cairo")
+        result = list(arrow.Arrow.range("day", cairo, limit=5))
+        assert [r.format("MM-DD HH:mm") for r in result] == [
+            "04-24 00:00",
+            "04-25 00:00",
+            "04-26 01:00",
+            "04-27 00:00",
+            "04-28 00:00",
+        ]
+
+    def test_span_range_day_keeps_last_day_after_dst_gap_at_midnight(self):
+        # regression test for issue #1456
+        start = arrow.Arrow(2024, 9, 6, tzinfo="America/Santiago")
+        end = start.shift(days=4)
+
+        result = [floor for floor, _ in arrow.Arrow.span_range("day", start, end)]
+        assert [r.format("MM-DD") for r in result] == [
+            "09-06",
+            "09-07",
+            "09-08",
+            "09-09",
+            "09-10",
+        ]
+
+        result = list(arrow.Arrow.interval("day", start, end))
+        assert len(result) == 5
+
+    def test_range_restores_time_after_start_inside_dst_gap(self):
+        # regression test for issue #1456
+        # In America/New_York, 2024-03-10 02:30 does not exist.
+        start = arrow.Arrow(2024, 3, 9, 2, 30, tzinfo="America/New_York")
+
+        result = list(arrow.Arrow.range("day", start, limit=4))
+        assert [r.format("MM-DD HH:mm") for r in result] == [
+            "03-09 02:30",
+            "03-10 03:30",
+            "03-11 02:30",
+            "03-12 02:30",
+        ]
+
+        result = list(arrow.Arrow.range("week", start, limit=3))
+        assert [r.format("MM-DD HH:mm") for r in result] == [
+            "03-09 02:30",
+            "03-16 02:30",
+            "03-23 02:30",
+        ]
+
 
 class TestArrowSpanRange:
     def test_year(self):

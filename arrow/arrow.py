@@ -473,7 +473,7 @@ class Arrow:
 
         """
 
-        _, frame_relative, relative_steps = cls._get_frames(frame)
+        frame_absolute, frame_relative, relative_steps = cls._get_frames(frame)
 
         tzinfo = cls._get_tzinfo(start.tzinfo if tz is None else tz)
 
@@ -482,24 +482,26 @@ class Arrow:
         end = cls._get_datetime(end).replace(tzinfo=tzinfo)
 
         current = cls.fromdatetime(start)
-        original_day = start.day
-        day_is_clipped = False
         i = 0
+
+        # Calendar frames are computed from the start so that a DST adjustment on
+        # one element (e.g. a gap at midnight) is not carried over to later ones.
+        from_start = frame_absolute in ["year", "quarter", "month", "week", "day"]
+        first_values = [getattr(current, f) for f in cls._ATTRS]
 
         while current <= end and i < limit:
             i += 1
             yield current
 
-            values = [getattr(current, f) for f in cls._ATTRS]
-            current = cls(*values, tzinfo=tzinfo).shift(  # type: ignore[misc]
-                check_imaginary=True, **{frame_relative: relative_steps}
-            )
-
-            if frame in ["month", "quarter", "year"] and current.day < original_day:
-                day_is_clipped = True
-
-            if day_is_clipped and not cls._is_last_day_of_month(current):
-                current = current.replace(day=original_day)
+            if from_start:
+                current = cls(*first_values, tzinfo=tzinfo).shift(  # type: ignore[misc]
+                    check_imaginary=True, **{frame_relative: i * relative_steps}
+                )
+            else:
+                values = [getattr(current, f) for f in cls._ATTRS]
+                current = cls(*values, tzinfo=tzinfo).shift(  # type: ignore[misc]
+                    check_imaginary=True, **{frame_relative: relative_steps}
+                )
 
     def span(
         self,
