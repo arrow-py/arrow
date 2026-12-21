@@ -4,7 +4,6 @@ replacement.
 
 """
 
-import calendar
 import re
 import sys
 from datetime import date as dt_date
@@ -1894,11 +1893,6 @@ class Arrow:
             if limit is None:
                 return end, sys.maxsize
             return end, limit
-
-    @staticmethod
-    def _is_last_day_of_month(date: "Arrow") -> bool:
-        """Returns a boolean indicating whether the datetime is the last day of the month."""
-        return cast(int, date.day) == calendar.monthrange(date.year, date.month)[1]
 
 
 Arrow.min = Arrow.fromdatetime(dt_datetime.min)
