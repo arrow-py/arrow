@@ -711,7 +711,7 @@ class Arrow:
 
         for r in _range:
             floor, ceil = r.span(frame, bounds=bounds, exact=exact)
-            if ceil > end:
+            if ceil >= end:
                 ceil = end
                 if bounds[1] == ")":
                     ceil += relativedelta(microseconds=-1)

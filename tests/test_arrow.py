@@ -1535,6 +1535,17 @@ class TestArrowSpanRange:
 
         assert result == expected
 
+    def test_exact_end_at_last_microsecond_of_frame(self):
+        start = arrow.Arrow(2024, 1, 1, 12)
+        end = start.ceil("minute")
+        result = list(arrow.Arrow.span_range("minute", start, end, exact=True))
+        assert result == [(start, end.shift(microseconds=-1))]
+
+        inclusive = list(
+            arrow.Arrow.span_range("minute", start, end, bounds="[]", exact=True)
+        )
+        assert inclusive == [(start, end)]
+
     def test_small_interval_exact_open_bounds(self):
         result = list(
             arrow.Arrow.span_range(
