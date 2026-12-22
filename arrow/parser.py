@@ -404,7 +404,7 @@ class DateTimeParser:
             return self._parse_multiformat(datetime_string, fmt)
 
         try:
-            fmt_tokens: List[_FORMAT_TYPE]
+            fmt_tokens: List[Tuple[_FORMAT_TYPE, str]]
             fmt_pattern_re: Pattern[str]
             fmt_tokens, fmt_pattern_re = self._generate_pattern_re(fmt)
         except re.error as e:
@@ -420,14 +420,25 @@ class DateTimeParser:
             )
 
         parts: _Parts = {}
-        for token in fmt_tokens:
+        for token, group_name in fmt_tokens:
             value: Union[Tuple[str, str, str], str]
             if token == "Do":
-                value = match.group("value")
+                # Some locales capture the day in a named "value" group,
+                # renamed per occurrence in _generate_pattern_re; others
+                # capture it in the token group itself.
+                value = match.groupdict().get(f"{group_name}_value") or match.group(
+                    group_name
+                )
+                # Strip any ordinal suffix captured with the day.
+                value = re.match(r"\d+", value).group(0)  # type: ignore[union-attr]
             elif token == "W":
-                value = (match.group("year"), match.group("week"), match.group("day"))
+                value = (
+                    match.group(f"{group_name}_year"),
+                    match.group(f"{group_name}_week"),
+                    match.group(f"{group_name}_day"),
+                )
             else:
-                value = match.group(token)
+                value = match.group(group_name)
 
             if value is None:
                 raise ParserMatchError(
@@ -438,7 +449,9 @@ class DateTimeParser:
 
         return self._build_datetime(parts)
 
-    def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
+    def _generate_pattern_re(
+        self, fmt: str
+    ) -> Tuple[List[Tuple[_FORMAT_TYPE, str]], Pattern[str]]:
         """
         Generates a regular expression pattern from a format string.
 
@@ -451,8 +464,10 @@ class DateTimeParser:
         # fmt is a string of tokens like 'YYYY-MM-DD'
         # we construct a new string by replacing each
         # token by its pattern:
-        # 'YYYY-MM-DD' -> '(?P<YYYY>\d{4})-(?P<MM>\d{2})-(?P<DD>\d{2})'
-        tokens: List[_FORMAT_TYPE] = []
+        # 'YYYY-MM-DD' -> '(?P<YYYY_0>\d{4})-(?P<MM_1>\d{2})-(?P<DD_2>\d{2})'
+        # Group names carry the occurrence index so that a format may
+        # repeat a token, e.g. 'YYYY YYYY', without redefining a group.
+        tokens: List[Tuple[_FORMAT_TYPE, str]] = []
         offset = 0
 
         # Escape all special RegEx chars
@@ -475,8 +490,17 @@ class DateTimeParser:
                 input_re = self._input_re_map[token]
             except KeyError:
                 raise ParserError(f"Unrecognized token {token!r}.")
-            input_pattern = f"(?P<{token}>{input_re.pattern})"
-            tokens.append(token)
+            group_name = f"{token}_{len(tokens)}"
+            # Rename named groups inside the token pattern (the week
+            # date's year/week/day and some locales' ordinal "value")
+            # so repeated tokens do not redefine them either.
+            token_pattern = re.sub(
+                r"\(\?P<([A-Za-z_]\w*)>",
+                lambda m: f"(?P<{group_name}_{m.group(1)}>",
+                input_re.pattern,
+            )
+            input_pattern = f"(?P<{group_name}>{token_pattern})"
+            tokens.append((token, group_name))
             # a pattern doesn't have the same length as the token
             # it replaces! We keep the difference in the offset variable.
             # This works because the string is scanned left-to-right and matches

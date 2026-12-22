@@ -1605,3 +1605,22 @@ class TestFuzzInput:
 
         with pytest.raises(parser.ParserMatchError):
             self.parser.parse(payload, fmt_str)
+
+
+@pytest.mark.usefixtures("dt_parser")
+class TestRepeatedFormatTokens:
+    def test_repeated_token(self):
+        assert self.parser.parse("2024 2024", "YYYY YYYY") == datetime(2024, 1, 1)
+        assert self.parser.parse(
+            "2024-02-29 2024", "YYYY-MM-DD YYYY"
+        ) == datetime(2024, 2, 29)
+
+    def test_repeated_ordinal_token(self):
+        assert self.parser.parse(
+            "29th 29th February 2024", "Do Do MMMM YYYY"
+        ) == datetime(2024, 2, 29)
+
+    def test_repeated_week_date_token(self):
+        assert self.parser.parse("2024-W09-4 2024-W09-4", "W W") == datetime(
+            2024, 2, 29
+        )
