@@ -2888,6 +2888,32 @@ class TestArrowDehumanize:
             with pytest.raises(ValueError):
                 arw.dehumanize(second_future_string, locale=lang)
 
+    @pytest.mark.parametrize(
+        "invalid_input",
+        [
+            "in 2 hours ago",
+            "in 5 minutes ago",
+            "in a second ago",
+        ],
+    )
+    def test_contradictory_direction(self, invalid_input: str):
+        arw = arrow.Arrow(2026, 1, 1, 12, 0, 0)
+        with pytest.raises(ValueError):
+            arw.dehumanize(invalid_input)
+
+    @pytest.mark.parametrize(
+        "invalid_input",
+        [
+            "in -5 minutes",
+            "-5 minutes ago",
+            "in -2 hours",
+        ],
+    )
+    def test_negative_values(self, invalid_input: str):
+        arw = arrow.Arrow(2026, 1, 1, 12, 0, 0)
+        with pytest.raises(ValueError):
+            arw.dehumanize(invalid_input)
+
     # Test for scrambled input
     def test_scrambled_input(self, locale_list_no_weeks: List[str]):
         for lang in locale_list_no_weeks:
