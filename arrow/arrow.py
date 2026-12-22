@@ -1391,8 +1391,8 @@ class Arrow:
             False,
         )
 
-        # Create a regex pattern object for numbers
-        num_pattern = re.compile(r"\d+")
+        # Create a regex pattern object for numbers (including negative signs to reject them)
+        num_pattern = re.compile(r"-?\d+")
 
         # Search input string for each time unit within locale
         for unit, unit_object in locale_obj.timeframes.items():
@@ -1406,12 +1406,12 @@ class Arrow:
             # Needs to cycle all through strings as some locales have strings that
             # could overlap in a regex match, since input validation isn't being performed.
             for time_delta, time_string in strings_to_search.items():
-                # Replace {0} with regex \d representing digits
+                # Replace {0} with regex -?\d+ so negative numbers are captured and rejected
                 search_string = str(time_string)
-                search_string = search_string.format(r"\d+")
+                search_string = search_string.format(r"-?\d+")
 
                 # Create search pattern and find within string
-                pattern = re.compile(rf"(^|\b|\d){search_string}")
+                pattern = re.compile(rf"(^|\b|\d|(?=-\d)){search_string}")
                 match = pattern.search(input_string)
 
                 # If there is no match continue to next iteration
@@ -1429,6 +1429,10 @@ class Arrow:
                     )
                 else:
                     change_value = int(num_match.group())
+                    if change_value < 0:
+                        raise ValueError(
+                            "Invalid input String. Negative numbers are not supported in relative time expressions."
+                        )
 
                 # No time to update if now is the unit
                 if unit == "now":
@@ -1463,7 +1467,11 @@ class Arrow:
 
         # If a string contains the now unit, there will be no relative units, hence the need to check if the now unit
         # was visited before raising a ValueError
-        if past_pattern_match:
+        if past_pattern_match and future_pattern_match:
+            raise ValueError(
+                "Invalid input String. String cannot represent both a time in the past and a time in the future."
+            )
+        elif past_pattern_match:
             sign_val = -1
         elif future_pattern_match:
             sign_val = 1
