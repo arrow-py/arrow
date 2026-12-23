@@ -1333,6 +1333,14 @@ class TestGeorgianLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestGermanLocale:
+    def test_describe_multi_distance(self):
+        frames = [("days", 2), ("hour", 1)]
+        assert (
+            self.locale.describe_multi(frames, only_distance=True)
+            == "2 Tage und eine Stunde"
+        )
+        assert self.locale.describe_multi(frames) == "in 2 Tagen und einer Stunde"
+
     def test_ordinal_number(self):
         assert self.locale.ordinal_number(1) == "1."
 
