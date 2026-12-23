@@ -283,6 +283,16 @@ Support for a growing number of locales (see ``constants.py`` for supported lang
     >>> later
     <Arrow [2021-05-18T22:27:34.787885+00:00]>
 
+Arabic supports dual forms and Arabic-Indic digits:
+
+.. code-block:: python
+
+    >>> start = arrow.get(2024, 1, 15)
+    >>> start.dehumanize("منذ يومين", locale="ar")
+    <Arrow [2024-01-13T00:00:00+00:00]>
+    >>> start.dehumanize("خلال ٣ ساعات", locale="ar")
+    <Arrow [2024-01-15T03:00:00+00:00]>
+
 Ranges & Spans
 ~~~~~~~~~~~~~~
 

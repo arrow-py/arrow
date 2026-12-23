@@ -2368,6 +2368,7 @@ class TestArrowHumanizeTestsWithLocale:
 @pytest.fixture(scope="class")
 def locale_list_no_weeks() -> List[str]:
     tested_langs = [
+        "ar",
         "en",
         "en-us",
         "en-gb",
@@ -2509,6 +2510,7 @@ def locale_list_no_weeks() -> List[str]:
 @pytest.fixture(scope="class")
 def locale_list_with_weeks() -> List[str]:
     tested_langs = [
+        "ar",
         "en",
         "en-us",
         "en-gb",
@@ -2606,6 +2608,12 @@ def slavic_locales() -> List[str]:
 
 
 class TestArrowDehumanize:
+    @pytest.mark.parametrize("locale", ["ar_EG", "ar-jo", "ar-tn", "ar-mr", "ar-ma"])
+    def test_arabic_relative_dates(self, locale: str):
+        start = arrow.Arrow(2024, 1, 15)
+        assert start.dehumanize("منذ يومين", locale=locale) == start.shift(days=-2)
+        assert start.dehumanize("خلال ٣ ساعات", locale=locale) == start.shift(hours=3)
+
     def test_now(self, locale_list_no_weeks: List[str]):
         for lang in locale_list_no_weeks:
             arw = arrow.Arrow(2000, 6, 18, 5, 55, 0)
