@@ -1333,6 +1333,11 @@ class TestGeorgianLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestGermanLocale:
+    def test_describe_multi_single_distance(self):
+        assert (
+            self.locale.describe_multi([("day", -1)], only_distance=True) == "ein Tag"
+        )
+
     def test_describe_multi_distance(self):
         frames = [("days", 2), ("hour", 1)]
         assert (
