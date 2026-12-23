@@ -2131,6 +2131,22 @@ class GermanBaseLocale(Locale):
 
         return humanized
 
+    def describe_multi(
+        self,
+        timeframes: Sequence[Tuple[TimeFrameLiteral, Union[int, float]]],
+        only_distance: bool = False,
+    ) -> str:
+        if not only_distance:
+            return super().describe_multi(timeframes)
+
+        parts = [
+            self.describe(timeframe, delta, only_distance=True)
+            for timeframe, delta in timeframes
+        ]
+        if len(parts) > 1:
+            parts.insert(-1, self.and_word)
+        return " ".join(parts)
+
 
 class GermanLocale(GermanBaseLocale, Locale):
     names = ["de", "de-de"]
