@@ -1166,6 +1166,8 @@ class KoreanLocale(Locale):
         "years": "{0}년",
     }
 
+    meridians = {"am": "오전", "pm": "오후", "AM": "오전", "PM": "오후"}
+
     special_dayframes = {
         -2: "그제",
         -1: "어제",
