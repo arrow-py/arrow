@@ -2302,6 +2302,12 @@ class TestBrazilianPortugueseLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestHongKongLocale:
+    def test_meridians(self):
+        assert self.locale.meridian(7, "A") == "上午"
+        assert self.locale.meridian(18, "A") == "下午"
+        assert self.locale.meridian(10, "a") == "上午"
+        assert self.locale.meridian(22, "a") == "下午"
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("now", 0) == "剛才"
         assert self.locale._format_timeframe("second", 1) == "1秒"
@@ -2372,6 +2378,12 @@ class TestHongKongLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestChineseTWLocale:
+    def test_meridians(self):
+        assert self.locale.meridian(7, "A") == "上午"
+        assert self.locale.meridian(18, "A") == "下午"
+        assert self.locale.meridian(10, "a") == "上午"
+        assert self.locale.meridian(22, "a") == "下午"
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("now", 0) == "剛才"
         assert self.locale._format_timeframe("second", 1) == "1秒"
@@ -2442,6 +2454,12 @@ class TestChineseTWLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestChineseCNLocale:
+    def test_meridians(self):
+        assert self.locale.meridian(7, "A") == "上午"
+        assert self.locale.meridian(18, "A") == "下午"
+        assert self.locale.meridian(10, "a") == "上午"
+        assert self.locale.meridian(22, "a") == "下午"
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("now", 0) == "刚才"
         assert self.locale._format_timeframe("second", 1) == "1秒"

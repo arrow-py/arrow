@@ -949,6 +949,8 @@ class FinnishLocale(Locale):
 class ChineseCNLocale(Locale):
     names = ["zh", "zh-cn"]
 
+    meridians = {"am": "上午", "pm": "下午", "AM": "上午", "PM": "下午"}
+
     past = "{0}前"
     future = "{0}后"
 
@@ -1017,6 +1019,8 @@ class ChineseCNLocale(Locale):
 class ChineseTWLocale(Locale):
     names = ["zh-tw"]
 
+    meridians = {"am": "上午", "pm": "下午", "AM": "上午", "PM": "下午"}
+
     past = "{0}前"
     future = "{0}後"
     and_word = "和"
@@ -1076,6 +1080,8 @@ class ChineseTWLocale(Locale):
 
 class HongKongLocale(Locale):
     names = ["zh-hk"]
+
+    meridians = {"am": "上午", "pm": "下午", "AM": "上午", "PM": "下午"}
 
     past = "{0}前"
     future = "{0}後"
