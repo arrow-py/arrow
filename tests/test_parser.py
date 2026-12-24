@@ -1451,6 +1451,17 @@ class TestDateTimeParserMeridians:
         with pytest.raises(ParserError):
             parser_.parse("Janvier 30, 2019 - 08:00 pm", "MMMM DD, YYYY - hh:mm a")
 
+    def test_zh_meridians(self):
+        parser_ = parser.DateTimeParser("zh-cn")
+
+        assert parser_.parse(
+            "2013-01-01 上午 8:30", "YYYY-MM-DD A h:mm"
+        ) == datetime(2013, 1, 1, 8, 30)
+
+        assert parser_.parse(
+            "2013-01-01 下午 1:30", "YYYY-MM-DD A h:mm"
+        ) == datetime(2013, 1, 1, 13, 30)
+
 
 @pytest.mark.usefixtures("dt_parser")
 class TestDateTimeParserMonthOrdinalDay:
