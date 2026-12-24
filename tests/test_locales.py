@@ -1,6 +1,6 @@
 import pytest
 
-from arrow import arrow, locales
+from arrow import arrow, get, locales
 
 
 @pytest.mark.usefixtures("lang_locales")
@@ -2550,6 +2550,16 @@ class TestSwahiliLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestKoreanLocale:
+    @pytest.mark.parametrize("token", ["a", "A"])
+    @pytest.mark.parametrize(
+        "hour, expected", [(0, "오전 12:30"), (12, "오후 12:30"), (15, "오후 3:30")]
+    )
+    def test_meridian(self, token, hour, expected):
+        fmt = f"{token} h:mm"
+        value = arrow.Arrow(2024, 1, 1, hour, 30)
+        assert value.format(fmt, locale="ko") == expected
+        assert get(expected, fmt, locale="ko-kr").hour == hour
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("now", 0) == "지금"
         assert self.locale._format_timeframe("second", 1) == "1초"
