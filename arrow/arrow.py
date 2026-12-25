@@ -711,14 +711,12 @@ class Arrow:
 
         for r in _range:
             floor, ceil = r.span(frame, bounds=bounds, exact=exact)
+            if floor >= end:
+                break
             if ceil > end:
                 ceil = end
                 if bounds[1] == ")":
                     ceil += relativedelta(microseconds=-1)
-            if floor == end:
-                break
-            elif floor + relativedelta(microseconds=-1) == end:
-                break
             yield floor, ceil
 
     @classmethod
