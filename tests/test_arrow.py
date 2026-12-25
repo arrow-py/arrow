@@ -1448,6 +1448,22 @@ class TestArrowSpanRange:
 
         assert result == expected
 
+    def test_exact_range_from_datetime_min(self):
+        result = list(
+            arrow.Arrow.span_range("day", datetime.min, datetime(1, 1, 2), exact=True)
+        )
+
+        assert result == [
+            (arrow.Arrow(1, 1, 1), arrow.Arrow(1, 1, 1, 23, 59, 59, 999999))
+        ]
+
+    def test_empty_exact_range_at_datetime_min(self):
+        result = list(
+            arrow.Arrow.span_range("day", datetime.min, datetime.min, exact=True)
+        )
+
+        assert result == []
+
     def test_exact_floor_equals_end(self):
         result = list(
             arrow.Arrow.span_range(
