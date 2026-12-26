@@ -2818,6 +2818,27 @@ class TestLuxembourgishLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestTamilLocale:
+    @pytest.mark.parametrize(
+        "month, name",
+        [
+            (1, "ஜனவரி"),
+            (2, "பிப்ரவரி"),
+            (3, "மார்ச்"),
+            (4, "ஏப்ரல்"),
+            (5, "மே"),
+            (6, "ஜூன்"),
+            (7, "ஜூலை"),
+            (8, "ஆகஸ்ட்"),
+            (9, "செப்டம்பர்"),
+            (10, "அக்டோபர்"),
+            (11, "நவம்பர்"),
+            (12, "டிசம்பர்"),
+        ],
+    )
+    def test_gregorian_month_names(self, month, name):
+        assert arrow.Arrow(2026, month, 1).format("MMMM", locale="ta") == name
+        assert self.locale.month_number(name) == month
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("now", 0) == "இப்போது"
         assert self.locale._format_timeframe("second", 1) == "ஒரு இரண்டாவது"
