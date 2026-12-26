@@ -1,6 +1,6 @@
 """Provides internationalization for arrow in over 60 languages and dialects."""
 
-from math import trunc
+from math import copysign, trunc
 from typing import (
     Any,
     ClassVar,
@@ -166,17 +166,23 @@ class Locale:
 
         if not only_distance:
             # Needed to determine the correct relative string to use
-            timeframe_value = 0
-
-            for _, unit_value in timeframes:
-                if trunc(unit_value) != 0:
-                    timeframe_value = trunc(unit_value)
-                    break
+            timeframe_value = self._resolve_multi_timeframe_value(timeframes)
 
             # Note it doesn't matter the timeframe unit we use on the call, only the value
             humanized = self._format_relative(humanized, "seconds", timeframe_value)
 
         return humanized
+
+    def _resolve_multi_timeframe_value(
+        self,
+        timeframes: Sequence[Tuple[TimeFrameLiteral, Union[int, float]]],
+    ) -> int:
+        for _, unit_value in timeframes:
+            if trunc(unit_value) != 0:
+                return trunc(unit_value)
+        if any(copysign(1, unit_value) < 0 for _, unit_value in timeframes):
+            return -1
+        return 0
 
     def day_name(self, day: int) -> str:
         """Returns the day name for a specified day of the week.
@@ -3642,7 +3648,9 @@ class HebrewLocale(Locale):
                 humanized += ", " + last_humanized
 
         if not only_distance:
-            humanized = self._format_relative(humanized, timeframe, trunc(delta))
+            # Needed to determine the correct relative string to use
+            timeframe_value = self._resolve_multi_timeframe_value(timeframes)
+            humanized = self._format_relative(humanized, timeframe, timeframe_value)
 
         return humanized
 
