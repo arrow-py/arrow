@@ -21,6 +21,17 @@ from .utils import make_full_tz_list
 
 @pytest.mark.usefixtures("dt_parser")
 class TestDateTimeParser:
+    @pytest.mark.parametrize("token", ["a", "A"])
+    @pytest.mark.parametrize(
+        "hour, marker", [(0, "ص"), (11, "ص"), (12, "م"), (13, "م")]
+    )
+    def test_arabic_meridian_round_trip(self, token, hour, marker):
+        original = arrow.get(2026, 1, 2, hour, 30)
+        fmt = f"YYYY-MM-DD hh:mm {token}"
+        text = original.format(fmt, locale="ar")
+        assert text.endswith(marker)
+        assert arrow.get(text, fmt, locale="ar") == original
+
     def test_parse_multiformat(self, mocker):
         mocker.patch(
             "arrow.parser.DateTimeParser.parse",

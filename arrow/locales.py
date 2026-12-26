@@ -2681,6 +2681,7 @@ class ArabicLocale(Locale):
 
     past = "منذ {0}"
     future = "خلال {0}"
+    meridians: ClassVar[Dict[str, str]] = {"am": "ص", "pm": "م", "AM": "ص", "PM": "م"}
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
         "now": "الآن",
