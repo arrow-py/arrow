@@ -2110,6 +2110,22 @@ class TestArrowHumanize:
             == "a minute and 2 seconds ago"
         )
 
+        thirty_secs_ago = self.now.shift(seconds=-30)
+        assert (
+            thirty_secs_ago.humanize(self.now, granularity=["day", "hour"])
+            == "0 days and 0 hours ago"
+        )
+        assert (
+            thirty_secs_ago.humanize(self.now, granularity=["day", "hour"], locale="he")
+            == "לפני 0 ימים ו־0 שעות"
+        )
+
+        thirty_secs_later = self.now.shift(seconds=30)
+        assert (
+            thirty_secs_later.humanize(self.now, granularity=["day", "hour"])
+            == "in 0 days and 0 hours"
+        )
+
     def test_seconds(self):
         later = self.now.shift(seconds=10)
 
