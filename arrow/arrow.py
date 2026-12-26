@@ -1411,7 +1411,7 @@ class Arrow:
                 search_string = search_string.format(r"\d+")
 
                 # Create search pattern and find within string
-                pattern = re.compile(rf"(^|\b|\d){search_string}")
+                pattern = re.compile(rf"(^|\b|\d|(?<=[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af])){search_string}")
                 match = pattern.search(input_string)
 
                 # If there is no match continue to next iteration
