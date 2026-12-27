@@ -1454,6 +1454,14 @@ class TestDateTimeParserMeridians:
 
 @pytest.mark.usefixtures("dt_parser")
 class TestDateTimeParserMonthOrdinalDay:
+    @pytest.mark.parametrize("locale", ["am", "bn", "or", "ta", "tl"])
+    def test_localized_ordinal_round_trip(self, locale):
+        fmt = "YYYY-MM-Do"
+        for day in range(1, 32):
+            date = arrow.get(2024, 1, day)
+            formatted = date.format(fmt, locale=locale)
+            assert arrow.get(formatted, fmt, locale=locale) == date
+
     def test_english(self):
         parser_ = parser.DateTimeParser("en-us")
 
