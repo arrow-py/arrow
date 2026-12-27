@@ -1587,6 +1587,17 @@ class TestDateTimeParserSearchDate:
             "Dec 31, 2017 |^${}().*+?<>-& 2:00 AM", format
         ) == datetime(2017, 12, 31, 2, 0)
 
+        # Regex metacharacters inside bracketed escaped literals
+        assert self.parser.parse("2025-01-01 (UTC)", "YYYY-MM-DD [(UTC)]") == datetime(
+            2025, 1, 1
+        )
+        assert self.parser.parse("2025-01-01 +00", "YYYY-MM-DD [+00]") == datetime(
+            2025, 1, 1
+        )
+        assert self.parser.parse(
+            "2025-01-01 .*+?^$()", "YYYY-MM-DD [.*+?^$()]"
+        ) == datetime(2025, 1, 1)
+
 
 @pytest.mark.usefixtures("dt_parser")
 class TestFuzzInput:
