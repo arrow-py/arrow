@@ -1462,6 +1462,13 @@ class TestDateTimeParserMonthOrdinalDay:
             formatted = date.format(fmt, locale=locale)
             assert arrow.get(formatted, fmt, locale=locale) == date
 
+    @pytest.mark.parametrize(
+        "locale, ordinal", [("bn", "4ম"), ("or", "4ମ"), ("ta", "2வது")]
+    )
+    def test_rejects_wrong_ordinal_suffix(self, locale, ordinal):
+        with pytest.raises(ParserMatchError):
+            arrow.get(f"2024-01-{ordinal}", "YYYY-MM-Do", locale=locale)
+
     def test_english(self):
         parser_ = parser.DateTimeParser("en-us")
 
