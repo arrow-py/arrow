@@ -1192,6 +1192,23 @@ class TestAzerbaijaniLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestMarathiLocale:
+    @pytest.mark.parametrize(
+        "weeks, expected",
+        [
+            (-2, "2 आठवडे आधी"),
+            (-1, "एक आठवडा आधी"),
+            (1, "एक आठवडा नंतर"),
+            (2, "2 आठवडे नंतर"),
+        ],
+    )
+    def test_week_round_trip(self, weeks, expected):
+        base = arrow.Arrow(2025, 2, 15)
+        target = base.shift(weeks=weeks)
+
+        assert target.humanize(base, locale="mr") == expected
+        assert target.humanize(base, locale="mr", granularity="week") == expected
+        assert base.dehumanize(expected, locale="mr") == target
+
     def test_dateCoreFunctionality(self):
         dt = arrow.Arrow(2015, 4, 11, 17, 30, 00)
         assert self.locale.month_name(dt.month) == "एप्रिल"

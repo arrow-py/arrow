@@ -3663,6 +3663,8 @@ class MarathiLocale(Locale):
         "hours": "{0} तास",
         "day": "एक दिवस",
         "days": "{0} दिवस",
+        "week": "एक आठवडा",
+        "weeks": "{0} आठवडे",
         "month": "एक महिना ",
         "months": "{0} महिने ",
         "year": "एक वर्ष ",
