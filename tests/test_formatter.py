@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 import pytest
 from dateutil import tz as dateutil_tz
 
+import arrow
 from arrow import (
     FORMAT_ATOM,
     FORMAT_COOKIE,
@@ -153,6 +154,11 @@ class TestFormatterFormatToken:
         # make sure week is zero padded when needed
         dt_early = datetime(2011, 1, 20)
         assert self.formatter._format_token(dt_early, "W") == "2011-W03-4"
+
+        # and the year too, so that the parser reads it back
+        dt_low_year = datetime(5, 1, 2)
+        assert self.formatter._format_token(dt_low_year, "W") == "0004-W53-7"
+        assert arrow.get(arrow.get(dt_low_year).format("W"), "W").naive == dt_low_year
 
     def test_nonsense(self):
         dt = datetime(2012, 1, 1, 11)
