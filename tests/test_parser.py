@@ -1587,6 +1587,23 @@ class TestDateTimeParserSearchDate:
             "Dec 31, 2017 |^${}().*+?<>-& 2:00 AM", format
         ) == datetime(2017, 12, 31, 2, 0)
 
+        # Special RegEx characters inside brackets are literals, not RegEx
+        # (regression test for issue #1473)
+        format = "YYYY-MM-DD [(UTC)]"
+        assert self.parser.parse("2025-01-01 (UTC)", format) == datetime(2025, 1, 1)
+
+        format = "YYYY-MM-DD [+00]"
+        assert self.parser.parse("2025-01-01 +00", format) == datetime(2025, 1, 1)
+
+        format = "YYYY-MM-DD [a+b.c*d?e^f$g{h}i(j)k|l]"
+        assert self.parser.parse(
+            "2025-01-01 a+b.c*d?e^f$g{h}i(j)k|l", format
+        ) == datetime(2025, 1, 1)
+
+        # A literal "." inside brackets must not match any character
+        with pytest.raises(parser.ParserMatchError):
+            self.parser.parse("2025-01-01 aXb", "YYYY-MM-DD [a.b]")
+
 
 @pytest.mark.usefixtures("dt_parser")
 class TestFuzzInput:
