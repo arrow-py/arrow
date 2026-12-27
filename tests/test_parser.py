@@ -1606,6 +1606,7 @@ class TestFuzzInput:
         with pytest.raises(parser.ParserMatchError):
             self.parser.parse(payload, fmt_str)
 
+
 def test_parse_bracketed_literals_with_regex_metacharacters():
     assert parser.DateTimeParser().parse(
         "2017-12-31 (UTC)", "YYYY-MM-DD [(UTC)]"
