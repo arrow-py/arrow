@@ -11,7 +11,7 @@ on:
 jobs:
   unit-tests:
     name: ${{ matrix.os }} (${{ matrix.python-version }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -24,14 +24,21 @@ jobs:
             path: ~/Library/Caches/pip
           - os: windows-latest
             path: ~\AppData\Local\pip\Cache
+          # Keep matrix.os stable so required check names still match.
+          - os: ubuntu-latest
+            python-version: "3.8"
+            runner: ubuntu-24.04
+          - os: ubuntu-latest
+            python-version: "3.9"
+            runner: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - name: Cache pip
         uses: actions/cache@v5
         with:
           path: ${{ matrix.path }}
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
-          restore-keys: ${{ runner.os }}-pip-
+          key: ${{ runner.os }}-${{ matrix.python-version }}-pip-${{ hashFiles('**/requirements*.txt') }}
+          restore-keys: ${{ runner.os }}-${{ matrix.python-version }}-pip-
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v6
         with:

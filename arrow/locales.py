@@ -2379,6 +2379,7 @@ class BrazilianPortugueseLocale(PortugueseLocale):
 
 class TagalogLocale(Locale):
     names = ["tl", "tl-ph"]
+    ordinal_day_re = r"(ika-(?P<value>\d{1,2}))"
 
     past = "nakaraang {0}"
     future = "{0} mula ngayon"
@@ -4217,6 +4218,10 @@ class LaotianLocale(Locale):
 
 class BengaliLocale(Locale):
     names = ["bn", "bn-bd", "bn-in"]
+    ordinal_day_re = (
+        r"((?P<value>(?:[15789]|10)(?=ম)|[23](?=য়)|4(?=র্থ)|6(?=ষ্ঠ)|"
+        r"(?:1[1-9]|2\d|3[01])(?=তম))(?:ম|য়|র্থ|ষ্ঠ|তম))"
+    )
 
     past = "{0} আগে"
     future = "{0} পরে"
@@ -5390,6 +5395,10 @@ class SamiLocale(Locale):
 
 class OdiaLocale(Locale):
     names = ["or", "or-in"]
+    ordinal_day_re = (
+        r"((?P<value>(?:[15789]|10)(?=ମ)|[23](?=ୟ)|4(?=ର୍ଥ)|6(?=ଷ୍ଠ)|"
+        r"(?:1[1-9]|2\d|3[01])(?=ତମ))(?:ମ|ୟ|ର୍ଥ|ଷ୍ଠ|ତମ))"
+    )
 
     past = "{0} ପୂର୍ବେ"
     future = "{0} ପରେ"
@@ -5770,6 +5779,7 @@ class ZuluLocale(Locale):
 
 class TamilLocale(Locale):
     names = ["ta", "ta-in", "ta-lk"]
+    ordinal_day_re = r"((?P<value>1(?=வது)|(?:[2-9]|[12]\d|3[01])(?=ஆம்))(?:வது|ஆம்))"
 
     past = "{0} நேரத்திற்கு முன்பு"
     future = "இல் {0}"
@@ -6331,6 +6341,7 @@ class KazakhLocale(Locale):
 
 class AmharicLocale(Locale):
     names = ["am", "am-et"]
+    ordinal_day_re = r"((?P<value>\d{1,2})ኛ)"
 
     past = "{0} በፊት"
     future = "{0} ውስጥ"
