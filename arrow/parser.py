@@ -495,7 +495,7 @@ class DateTimeParser:
         for i in range(len(split_fmt)):
             final_fmt_pattern += split_fmt[i]
             if i < len(escaped_data):
-                final_fmt_pattern += escaped_data[i][1:-1]
+                final_fmt_pattern += re.escape(escaped_data[i][1:-1])
 
         # Wrap final_fmt_pattern in a custom word boundary to strictly
         # match the formatting pattern and filter out date and time formats
