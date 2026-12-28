@@ -29,6 +29,19 @@ Create from timestamps (:code:`int` or :code:`float`):
     >>> arrow.get(1367900664.152325)
     <Arrow [2013-05-07T04:24:24.152325+00:00]>
 
+For a Unix timestamp stored as a string, specify ``X`` for seconds or
+``x`` for milliseconds or microseconds. Without a format, Arrow tries to
+parse a string as an ISO 8601 date or datetime. For example, the string
+``'20240701'`` represents July 1, 2024, unless you pass a timestamp format.
+
+.. code-block:: python
+
+    >>> arrow.get('1657831049', 'X')
+    <Arrow [2022-07-14T20:37:29+00:00]>
+
+    >>> arrow.get('1657831049123', 'x')
+    <Arrow [2022-07-14T20:37:29.123000+00:00]>
+
 Use a naive or timezone-aware datetime, or flexibly specify a timezone:
 
 .. code-block:: python
