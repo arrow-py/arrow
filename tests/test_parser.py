@@ -752,14 +752,18 @@ class TestDateTimeParserParse:
             with pytest.raises(ParserError):
                 self.parser.parse(fmt, "W")
 
-    def test_parse_normalize_whitespace(self):
+    @pytest.mark.parametrize(
+        "fmt", ["MMM D YYYY H:mmA", ["YYYY-MM-DD HH:mm", "MMM D YYYY H:mmA"]]
+    )
+    def test_parse_normalize_whitespace_with_format(self, fmt):
         assert self.parser.parse(
-            "Jun 1 2005  1:33PM", "MMM D YYYY H:mmA", normalize_whitespace=True
+            "Jun 1 2005  1:33PM", fmt, normalize_whitespace=True
         ) == datetime(2005, 6, 1, 13, 33)
 
         with pytest.raises(ParserError):
-            self.parser.parse("Jun 1 2005  1:33PM", "MMM D YYYY H:mmA")
+            self.parser.parse("Jun 1 2005  1:33PM", fmt)
 
+    def test_parse_normalize_whitespace(self):
         assert self.parser.parse(
             "\t 2013-05-05  T \n   12:30:45\t123456 \t \n",
             "YYYY-MM-DD T HH:mm:ss S",
