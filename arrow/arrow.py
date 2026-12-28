@@ -1136,6 +1136,7 @@ class Arrow:
         locale: str = DEFAULT_LOCALE,
         only_distance: bool = False,
         granularity: Union[_GRANULARITY, List[_GRANULARITY]] = "auto",
+        max_units: Optional[int] = None,
     ) -> str:
         """Returns a localized, humanized representation of a relative difference in time.
 
@@ -1145,6 +1146,8 @@ class Arrow:
         :param only_distance: (optional) returns only time difference eg: "11 seconds" without "in" or "ago" part.
         :param granularity: (optional) defines the precision of the output. Set it to strings 'second', 'minute',
                            'hour', 'day', 'week', 'month' or 'year' or a list of any combination of these strings
+        :param max_units: (optional) limits the number of units included in the output, counting from the
+                          largest unit. Values after the limit are omitted without rounding.
 
         Usage::
 
@@ -1157,6 +1160,9 @@ class Arrow:
             'in 4 hours'
 
         """
+
+        if max_units is not None and max_units < 1:
+            raise ValueError("max_units must be a positive integer.")
 
         locale_name = locale
         locale = locales.get_locale(locale)
@@ -1332,6 +1338,17 @@ class Arrow:
                         "Invalid level of granularity. "
                         "Please select between 'second', 'minute', 'hour', 'day', 'week', 'month', 'quarter' or 'year'."
                     )
+
+                if max_units is not None:
+                    # Count only nonzero units toward max_units, so leading or
+                    # intermediate zero-valued frames don't consume the limit.
+                    nonzero = [t for t in timeframes if trunc(t[1]) != 0]
+                    timeframes = (nonzero or timeframes[-1:])[:max_units]
+                    if len(timeframes) == 1:
+                        timeframe, delta = timeframes[0]
+                        return locale.describe(
+                            timeframe, delta, only_distance=only_distance
+                        )
 
                 return locale.describe_multi(timeframes, only_distance=only_distance)
 
