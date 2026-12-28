@@ -29,6 +29,32 @@ class TestGet:
 
         assert no_arg == one_arg
 
+    @pytest.mark.parametrize(
+        ("value", "fmt"),
+        [
+            ("1700000000", "X"),
+            ("1700000000000", "x"),
+            ("1700000000", ["YYYY-MM-DD", "X"]),
+        ],
+    )
+    def test_timestamp_format_converts_to_requested_timezone(self, value, fmt):
+        result = self.factory.get(value, fmt, tzinfo="America/New_York")
+        assert result.timestamp() == 1700000000
+        assert result.tzinfo == ZoneInfo("America/New_York")
+        assert result.datetime == datetime(
+            2023, 11, 14, 17, 13, 20, tzinfo=ZoneInfo("America/New_York")
+        )
+
+    def test_multiformat_ordinary_aware_datetime_still_replaces_timezone(self):
+        result = self.factory.get(
+            "2023-11-14 22:13 +02:00",
+            ["X", "YYYY-MM-DD HH:mm ZZ"],
+            tzinfo="America/New_York",
+        )
+        assert result.datetime == datetime(
+            2023, 11, 14, 22, 13, tzinfo=ZoneInfo("America/New_York")
+        )
+
     def test_one_arg_none(self):
         with pytest.raises(TypeError):
             self.factory.get(None)

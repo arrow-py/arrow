@@ -6,6 +6,7 @@ from datetime import tzinfo as dt_tzinfo
 from functools import lru_cache
 from typing import (
     Any,
+    Callable,
     ClassVar,
     Dict,
     Iterable,
@@ -18,6 +19,7 @@ from typing import (
     SupportsInt,
     Tuple,
     TypedDict,
+    TypeVar,
     Union,
     cast,
     overload,
@@ -31,6 +33,8 @@ except ImportError:
 from arrow import locales
 from arrow.constants import DEFAULT_LOCALE
 from arrow.util import next_weekday, normalize_timestamp
+
+_T = TypeVar("_T")
 
 
 class ParserError(ValueError):
@@ -397,11 +401,26 @@ class DateTimeParser:
 
 
         """
+        if isinstance(fmt, list):
+            if normalize_whitespace:
+                datetime_string = re.sub(r"\s+", " ", datetime_string)
+            return self._parse_multiformat(datetime_string, fmt)
+        return self._parse_with_metadata(datetime_string, fmt, normalize_whitespace)[0]
+
+    def _parse_with_metadata(
+        self,
+        datetime_string: str,
+        fmt: Union[List[str], str],
+        normalize_whitespace: bool = False,
+    ) -> Tuple[datetime, bool]:
+        """Parse a datetime and indicate whether the matched format uses a timestamp."""
         if normalize_whitespace:
             datetime_string = re.sub(r"\s+", " ", datetime_string)
 
         if isinstance(fmt, list):
-            return self._parse_multiformat(datetime_string, fmt)
+            return self._parse_first_match(
+                datetime_string, fmt, self._parse_with_metadata
+            )
 
         try:
             fmt_tokens: List[_FORMAT_TYPE]
@@ -436,7 +455,7 @@ class DateTimeParser:
 
             self._parse_token(token, value, parts)  # type: ignore[arg-type]
 
-        return self._build_datetime(parts)
+        return self._build_datetime(parts), "X" in fmt_tokens or "x" in fmt_tokens
 
     def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
         """
@@ -843,22 +862,21 @@ class DateTimeParser:
         :rtype: datetime.datetime
         :raises ParserError: If no format matches the input string.
         """
-        _datetime: Optional[datetime] = None
+        return self._parse_first_match(string, formats, self.parse)
 
+    def _parse_first_match(
+        self, string: str, formats: Iterable[str], parse: Callable[[str, str], _T]
+    ) -> _T:
         for fmt in formats:
             try:
-                _datetime = self.parse(string, fmt)
-                break
+                return parse(string, fmt)
             except ParserMatchError:
                 pass
 
-        if _datetime is None:
-            supported_formats = ", ".join(formats)
-            raise ParserError(
-                f"Could not match input {string!r} to any of the following formats: {supported_formats}."
-            )
-
-        return _datetime
+        supported_formats = ", ".join(formats)
+        raise ParserError(
+            f"Could not match input {string!r} to any of the following formats: {supported_formats}."
+        )
 
     # generates a capture group of choices separated by an OR operator
     @staticmethod
