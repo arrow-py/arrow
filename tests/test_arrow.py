@@ -2110,6 +2110,48 @@ class TestArrowHumanize:
             == "a minute and 2 seconds ago"
         )
 
+    def test_max_units(self):
+        time1 = arrow.Arrow(2021, 8, 7, 0, 30)
+        time2 = arrow.Arrow(2021, 8, 7, 2, 21, 11)
+        granularity = ["hour", "minute", "second"]
+
+        assert (
+            time1.humanize(time2, granularity=granularity)
+            == "an hour 51 minutes and 11 seconds ago"
+        )
+        assert (
+            time1.humanize(time2, granularity=granularity, max_units=3)
+            == "an hour 51 minutes and 11 seconds ago"
+        )
+        assert (
+            time1.humanize(time2, granularity=granularity, max_units=2)
+            == "an hour and 51 minutes ago"
+        )
+        assert (
+            time2.humanize(time1, granularity=granularity, max_units=2)
+            == "in an hour and 51 minutes"
+        )
+        assert (
+            time1.humanize(time2, granularity=granularity, max_units=1) == "an hour ago"
+        )
+        assert (
+            time2.humanize(time1, granularity=granularity, max_units=1) == "in an hour"
+        )
+        assert (
+            time2.humanize(
+                time1, granularity=granularity, max_units=1, only_distance=True
+            )
+            == "an hour"
+        )
+        assert (
+            time1.humanize(time2, granularity=["hour", "second"], max_units=3)
+            == "an hour and 3071 seconds ago"
+        )
+        with pytest.raises(ValueError):
+            time1.humanize(time2, granularity=granularity, max_units=0)
+        with pytest.raises(ValueError):
+            time1.humanize(time2, granularity=granularity, max_units=-1)
+
     def test_seconds(self):
         later = self.now.shift(seconds=10)
 

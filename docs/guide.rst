@@ -238,6 +238,15 @@ Indicate a specific time granularity (or multiple):
     >>> future.humanize(present, only_distance=True, granularity=["hour", "minute"])
     'an hour and 6 minutes'
 
+Limit the number of units returned, counting from the largest unit:
+
+.. code-block:: python
+
+    >>> present = arrow.utcnow()
+    >>> future = present.shift(hours=2, minutes=21, seconds=11)
+    >>> future.humanize(present, granularity=["hour", "minute", "second"], max_units=2)
+    'in 2 hours and 21 minutes'
+
 Support for a growing number of locales (see ``locales.py`` for supported languages):
 
 .. code-block:: python
