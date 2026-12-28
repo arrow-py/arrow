@@ -88,7 +88,8 @@ class ArrowFactory:
         :param locale: (optional) a ``str`` specifying a locale for the parser. Defaults to 'en-us'.
         :param tzinfo: (optional) a :ref:`timezone expression <tz-expr>` or tzinfo object.
             Replaces the timezone unless using an input form that is explicitly UTC or specifies
-            the timezone in a positional argument. Defaults to UTC.
+            the timezone in a positional argument. Unix timestamps, including strings parsed with
+            ``X`` or ``x``, are converted to the requested timezone. Defaults to UTC.
         :param normalize_whitespace: (optional) a ``bool`` specifying whether or not to normalize
             redundant whitespace (spaces, tabs, and newlines) in a datetime string before parsing.
             Defaults to false.
@@ -282,9 +283,11 @@ class ArrowFactory:
 
             # (str, format) -> parse @ tzinfo
             elif isinstance(arg_1, str) and isinstance(arg_2, (str, list)):
-                dt = parser.DateTimeParser(locale).parse(
-                    args[0], args[1], normalize_whitespace
-                )
+                dt, is_timestamp_format = parser.DateTimeParser(
+                    locale
+                )._parse_with_metadata(args[0], args[1], normalize_whitespace)
+                if is_timestamp_format and tz is not None:
+                    return self.type.fromdatetime(dt).to(tz)
                 return self.type.fromdatetime(dt, tzinfo=tz)
 
             else:
