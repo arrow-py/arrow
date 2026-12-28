@@ -29,6 +29,11 @@ class TestGet:
 
         assert no_arg == one_arg
 
+    def test_numeric_string_with_explicit_timestamp_format(self):
+        assert self.factory.get("20240701") == Arrow(2024, 7, 1)
+        assert self.factory.get("20240701", "X") == self.factory.get(20240701)
+        assert self.factory.get("1657831049123", "x") == self.factory.get(1657831049123)
+
     def test_one_arg_none(self):
         with pytest.raises(TypeError):
             self.factory.get(None)
