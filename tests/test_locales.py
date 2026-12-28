@@ -3396,6 +3396,8 @@ class TestGreekLocale:
 
     def test_month_abbreviation(self):
         assert self.locale.month_abbreviations[5] == "Μαΐ"
+        assert self.locale.month_abbreviations[6] == "Ιουν"
+        assert self.locale.month_abbreviations[7] == "Ιουλ"
 
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("second", 1) == "ένα δευτερόλεπτο"
