@@ -238,7 +238,8 @@ Indicate a specific time granularity (or multiple):
     >>> future.humanize(present, only_distance=True, granularity=["hour", "minute"])
     'an hour and 6 minutes'
 
-Limit the number of units returned, counting from the largest unit:
+Limit the number of units returned, counting from the largest unit. Units that
+evaluate to zero are skipped, so they do not consume the limit:
 
 .. code-block:: python
 

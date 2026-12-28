@@ -1340,7 +1340,10 @@ class Arrow:
                     )
 
                 if max_units is not None:
-                    timeframes = timeframes[:max_units]
+                    # Count only nonzero units toward max_units, so leading or
+                    # intermediate zero-valued frames don't consume the limit.
+                    nonzero = [t for t in timeframes if trunc(t[1]) != 0]
+                    timeframes = (nonzero or timeframes[-1:])[:max_units]
                     if len(timeframes) == 1:
                         timeframe, delta = timeframes[0]
                         return locale.describe(

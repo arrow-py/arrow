@@ -2147,6 +2147,36 @@ class TestArrowHumanize:
             time1.humanize(time2, granularity=["hour", "second"], max_units=3)
             == "an hour and 3071 seconds ago"
         )
+
+        # Zero-valued frames are skipped before applying the limit
+        now = arrow.Arrow(2026, 1, 1)
+        later = now.shift(hours=3, minutes=20)
+        wide = ["year", "month", "day", "hour", "minute"]
+        assert later.humanize(now, granularity=wide, max_units=1) == "in 3 hours"
+        assert (
+            later.humanize(now, granularity=wide, max_units=2)
+            == "in 3 hours and 20 minutes"
+        )
+        assert (
+            now.humanize(later, granularity=wide, max_units=2)
+            == "3 hours and 20 minutes ago"
+        )
+        assert (
+            now.shift(minutes=20).humanize(
+                now, granularity=["hour", "minute"], max_units=1
+            )
+            == "in 20 minutes"
+        )
+        assert (
+            now.shift(hours=3, seconds=20).humanize(
+                now, granularity=["hour", "minute", "second"], max_units=2
+            )
+            == "in 3 hours and 20 seconds"
+        )
+        assert (
+            now.humanize(now, granularity=["hour", "minute"], max_units=1)
+            == "in 0 minutes"
+        )
         with pytest.raises(ValueError):
             time1.humanize(time2, granularity=granularity, max_units=0)
         with pytest.raises(ValueError):
