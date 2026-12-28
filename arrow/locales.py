@@ -3139,6 +3139,8 @@ class HindiLocale(Locale):
         "hours": "{0} घंटे",
         "day": "एक दिन",
         "days": "{0} दिन",
+        "week": "एक सप्ताह",
+        "weeks": "{0} सप्ताह",
         "month": "एक माह ",
         "months": "{0} महीने ",
         "year": "एक वर्ष ",

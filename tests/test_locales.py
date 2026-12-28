@@ -570,6 +570,17 @@ class TestMalteseLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestHindiLocale:
+    @pytest.mark.parametrize(
+        "weeks, expected",
+        [(1, "एक सप्ताह बाद"), (-2, "2 सप्ताह पहले")],
+    )
+    def test_relative_weeks(self, weeks, expected):
+        start = arrow.Arrow(2024, 1, 15)
+        end = start.shift(weeks=weeks)
+
+        assert end.humanize(start, locale="hi") == expected
+        assert start.dehumanize(expected, locale="hi") == end
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("hours", 2) == "2 घंटे"
         assert self.locale._format_timeframe("hour", 0) == "एक घंटा"
