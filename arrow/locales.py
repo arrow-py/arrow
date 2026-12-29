@@ -3951,6 +3951,8 @@ class EsperantoLocale(Locale):
         "hours": "{0} horoj",
         "day": "unu tago",
         "days": "{0} tagoj",
+        "week": "unu semajno",
+        "weeks": "{0} semajnoj",
         "month": "unu monato",
         "months": "{0} monatoj",
         "year": "unu jaro",

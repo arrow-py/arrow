@@ -2552,6 +2552,8 @@ def locale_list_with_weeks() -> List[str]:
         "cs-cz",
         "sk",
         "sk-sk",
+        "eo",
+        "eo-xx",
         "tl",
         "tl-ph",
         "vi",
