@@ -172,6 +172,11 @@ class Locale:
                 if trunc(unit_value) != 0:
                     timeframe_value = trunc(unit_value)
                     break
+                elif unit_value != 0 and timeframe_value == 0:
+                    # Every unit truncates to 0 (e.g. 30 seconds ago with
+                    # day/hour granularity), but the sign of the float
+                    # still says whether the delta is past or future.
+                    timeframe_value = unit_value
 
             # Note it doesn't matter the timeframe unit we use on the call, only the value
             humanized = self._format_relative(humanized, "seconds", timeframe_value)
