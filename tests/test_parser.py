@@ -1607,15 +1607,15 @@ class TestDateTimeParserSearchDate:
         # A bracketed segment containing a backslash stays a regular
         # expression, as documented in docs/guide.rst (e.g. r"[\s+]")
         format = r"ddd[\s+]MMM[\s+]DD[\s+]HH:mm:ss[\s+]YYYY"
-        assert self.parser.parse(
-            "Mon Sep 08 16:41:45 2014", format
-        ) == datetime(2014, 9, 8, 16, 41, 45)
+        assert self.parser.parse("Mon Sep 08 16:41:45 2014", format) == datetime(
+            2014, 9, 8, 16, 41, 45
+        )
         assert self.parser.parse(
             "Mon \tSep 08   16:41:45     2014", format
         ) == datetime(2014, 9, 8, 16, 41, 45)
-        assert self.parser.parse(
-            "Mon Sep 08   16:41:45   2014", format
-        ) == datetime(2014, 9, 8, 16, 41, 45)
+        assert self.parser.parse("Mon Sep 08   16:41:45   2014", format) == datetime(
+            2014, 9, 8, 16, 41, 45
+        )
 
 
 @pytest.mark.usefixtures("dt_parser")
