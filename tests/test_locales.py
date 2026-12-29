@@ -1407,6 +1407,11 @@ class TestHungarianLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestEsperantoLocale:
+    def test_humanize_weeks(self):
+        base = arrow.Arrow(2025, 1, 1)
+        assert base.shift(weeks=-1).humanize(base, locale="eo") == "antaŭ unu semajno"
+        assert base.shift(weeks=2).humanize(base, locale="eo") == "post 2 semajnoj"
+
     def test_format_timeframe(self):
         assert self.locale._format_timeframe("hours", 2) == "2 horoj"
         assert self.locale._format_timeframe("hour", 0) == "un horo"
