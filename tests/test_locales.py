@@ -1539,6 +1539,11 @@ class TestThaiLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestBengaliLocale:
+    def test_weeks(self):
+        today = arrow.Arrow(2024, 2, 1)
+        assert today.shift(weeks=-1).humanize(today, locale="bn") == "এক সপ্তাহ আগে"
+        assert today.shift(weeks=2).humanize(today, locale="bn") == "2 সপ্তাহ পরে"
+
     def test_ordinal_number(self):
         assert self.locale._ordinal_number(0) == "0তম"
         assert self.locale._ordinal_number(1) == "1ম"
