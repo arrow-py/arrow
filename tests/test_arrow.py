@@ -2054,7 +2054,25 @@ class TestArrowHumanize:
             self.now.humanize(later4000, granularity=["hour", "minute"])
             == "an hour and 6 minutes ago"
         )
+
+        # Sub-unit deltas: every requested unit truncates to 0, but the
+        # direction must still follow the sign of the delta.
+        earlier30 = self.now.shift(seconds=-30)
+        later30 = self.now.shift(seconds=30)
         assert (
+            earlier30.humanize(self.now, granularity=["day", "hour"])
+            == "0 days and 0 hours ago"
+        )
+        assert (
+            later30.humanize(self.now, granularity=["day", "hour"])
+            == "in 0 days and 0 hours"
+        )
+        assert (
+            earlier30.humanize(self.now, granularity=["hour", "minute"])
+            == "0 hours and 0 minutes ago"
+        )
+        
+        assert (           
             later4000.humanize(
                 self.now, granularity=["hour", "minute"], only_distance=True
             )
