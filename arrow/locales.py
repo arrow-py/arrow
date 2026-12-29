@@ -4231,6 +4231,8 @@ class BengaliLocale(Locale):
         "hours": "{0} ঘণ্টা",
         "day": "এক দিন",
         "days": "{0} দিন",
+        "week": "এক সপ্তাহ",
+        "weeks": "{0} সপ্তাহ",
         "month": "এক মাস",
         "months": "{0} মাস ",
         "year": "এক বছর",

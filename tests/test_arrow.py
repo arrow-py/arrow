@@ -2509,6 +2509,9 @@ def locale_list_no_weeks() -> List[str]:
 @pytest.fixture(scope="class")
 def locale_list_with_weeks() -> List[str]:
     tested_langs = [
+        "bn",
+        "bn-bd",
+        "bn-in",
         "en",
         "en-us",
         "en-gb",
