@@ -147,7 +147,8 @@ class ArrowFactory:
             >>> arrow.get(date(2013, 5, 5))
             <Arrow [2013-05-05T00:00:00+00:00]>
 
-        **One** time.struct time::
+        **One** ``time.struct_time``, interpreting its fields in UTC unless
+        ``tzinfo`` is specified::
 
             >>> arrow.get(gmtime(0))
             <Arrow [1970-01-01T00:00:00+00:00]>
@@ -249,7 +250,10 @@ class ArrowFactory:
 
             # (struct_time) -> from struct_time
             elif isinstance(arg, struct_time):
-                return self.type.utcfromtimestamp(calendar.timegm(arg))
+                result = self.type.utcfromtimestamp(calendar.timegm(arg))
+                if tz is not None:
+                    return result.replace(tzinfo=tz)
+                return result
 
             # (iso calendar) -> convert then from date @ tzinfo
             elif isinstance(arg, tuple) and len(arg) == 3:

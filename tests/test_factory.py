@@ -39,6 +39,14 @@ class TestGet:
             datetime.now(timezone.utc).replace(tzinfo=timezone.utc),
         )
 
+    @pytest.mark.parametrize("tzinfo", ["Asia/Shanghai", ZoneInfo("Asia/Shanghai")])
+    def test_struct_time_with_tzinfo(self, tzinfo):
+        original = Arrow(2025, 1, 1, 0, 30, tzinfo=tzinfo)
+        result = self.factory.get(original.timetuple(), tzinfo=tzinfo)
+
+        assert result == original
+        assert result.tzinfo == original.tzinfo
+
     def test_one_arg_timestamp(self):
         int_timestamp = int(time.time())
         timestamp_dt = datetime.fromtimestamp(int_timestamp, timezone.utc).replace(
