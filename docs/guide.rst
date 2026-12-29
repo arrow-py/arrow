@@ -518,7 +518,7 @@ This can be useful for parsing dates in different locales such as French, in whi
 Regular Expressions
 +++++++++++++++++++
 
-You can also escape regular expressions by enclosing them within square brackets. In the following example, we are using the regular expression :code:`\s+` to match any number of whitespace characters that separate the tokens. This is useful if you do not know the number of spaces between tokens ahead of time (e.g. in log files).
+You can also escape regular expressions by enclosing them within square brackets. A bracketed segment that contains a backslash is treated as a regular expression; bracketed text without a backslash is matched literally, including any regular expression metacharacters it contains, such as :code:`[(UTC)]` or :code:`[+00]`. In the following example, we are using the regular expression :code:`\s+` to match any number of whitespace characters that separate the tokens. This is useful if you do not know the number of spaces between tokens ahead of time (e.g. in log files).
 
 .. code-block:: python
 

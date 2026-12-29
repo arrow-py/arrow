@@ -495,9 +495,16 @@ class DateTimeParser:
         for i in range(len(split_fmt)):
             final_fmt_pattern += split_fmt[i]
             if i < len(escaped_data):
-                # Bracketed text is a literal, so escape any RegEx
-                # metacharacters it contains (e.g. "[(UTC)]", "[+00]").
-                final_fmt_pattern += re.escape(escaped_data[i][1:-1])
+                segment = escaped_data[i][1:-1]
+                if "\\" in segment:
+                    # A bracketed segment containing a backslash is a
+                    # regular expression, as documented (e.g. r"[\s+]").
+                    final_fmt_pattern += segment
+                else:
+                    # Otherwise bracketed text is a literal, so escape any
+                    # RegEx metacharacters it contains (e.g. "[(UTC)]",
+                    # "[+00]") instead of interpreting them as RegEx syntax.
+                    final_fmt_pattern += re.escape(segment)
 
         # Wrap final_fmt_pattern in a custom word boundary to strictly
         # match the formatting pattern and filter out date and time formats
