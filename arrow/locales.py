@@ -4383,6 +4383,8 @@ class RomanianLocale(Locale):
         "hours": "{0} ore",
         "day": "o zi",
         "days": "{0} zile",
+        "week": "o săptămână",
+        "weeks": "{0} săptămâni",
         "month": "o lună",
         "months": "{0} luni",
         "year": "un an",

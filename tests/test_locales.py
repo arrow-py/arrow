@@ -1554,6 +1554,16 @@ class TestBengaliLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestRomanianLocale:
+    @pytest.mark.parametrize(
+        "weeks, phrase",
+        [(1, "peste o săptămână"), (-2, "2 săptămâni în urmă")],
+    )
+    def test_relative_weeks(self, weeks, phrase):
+        start = arrow.Arrow(2024, 1, 1)
+        end = start.shift(weeks=weeks)
+        assert end.humanize(start, locale="ro", granularity="week") == phrase
+        assert start.dehumanize(phrase, locale="ro") == end
+
     def test_timeframes(self):
         assert self.locale._format_timeframe("hours", 2) == "2 ore"
         assert self.locale._format_timeframe("months", 2) == "2 luni"
