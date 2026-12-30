@@ -576,7 +576,10 @@ class TestHindiLocale:
 
     def test_relative_spacing(self):
         assert self.locale.describe("minute", -1) == "एक मिनट पहले"
+        assert self.locale.describe("minutes", 2) == "2 मिनट बाद"
+        assert self.locale.describe("month", -1) == "एक माह पहले"
         assert self.locale.describe("months", 2) == "2 महीने बाद"
+        assert self.locale.describe("year", 1) == "एक वर्ष बाद"
         assert self.locale.describe("years", -2) == "2 साल पहले"
 
     def test_format_timeframe(self):
