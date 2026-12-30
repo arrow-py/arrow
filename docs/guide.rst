@@ -323,6 +323,12 @@ You can also get a range of time spans:
     (<Arrow [2013-05-05T14:00:00+00:00]>, <Arrow [2013-05-05T14:59:59.999999+00:00]>)
     (<Arrow [2013-05-05T15:00:00+00:00]>, <Arrow [2013-05-05T15:59:59.999999+00:00]>)
     (<Arrow [2013-05-05T16:00:00+00:00]>, <Arrow [2013-05-05T16:59:59.999999+00:00]>)
+    (<Arrow [2013-05-05T17:00:00+00:00]>, <Arrow [2013-05-05T17:59:59.999999+00:00]>)
+
+In this example, ``span_range`` returns whole hour spans by default,
+including the one containing ``end``. If the spans must stay within the
+supplied times, pass ``exact=True`` to start at ``start`` and truncate the
+final span at ``end`` according to the selected bounds.
 
 Or just iterate over a range of time:
 
