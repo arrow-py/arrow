@@ -1503,6 +1503,21 @@ class TestArrowSpanRange:
 
         assert result == expected
 
+    def test_exact_one_microsecond_final_span(self):
+        start = datetime(2013, 5, 5, 2, 30)
+        end = datetime(2013, 5, 5, 3, 30, 0, 1)
+        endpoint = arrow.Arrow.fromdatetime(end)
+
+        inclusive = list(
+            arrow.Arrow.span_range("hour", start, end, bounds="(]", exact=True)
+        )
+        exclusive = list(
+            arrow.Arrow.span_range("hour", start, end, bounds="()", exact=True)
+        )
+
+        assert inclusive[1:] == [(endpoint, endpoint)]
+        assert len(exclusive) == 1
+
     def test_exact_bound_include(self):
         result = list(
             arrow.Arrow.span_range(
