@@ -715,7 +715,8 @@ class Arrow:
                 ceil = end
                 if bounds[1] == ")":
                     ceil += relativedelta(microseconds=-1)
-            if floor == end:
+            # With (], the adjusted floor can be the only included microsecond.
+            if floor == end and bounds != "(]":
                 break
             elif floor + relativedelta(microseconds=-1) == end:
                 break
