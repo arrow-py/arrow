@@ -1554,6 +1554,39 @@ class TestBengaliLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestRomanianLocale:
+    @pytest.mark.parametrize(
+        "seconds, phrase",
+        [
+            (2, "peste 2 secunde"),
+            (-19, "19 secunde în urmă"),
+            (20, "peste 20 de secunde"),
+            (-100, "100 de secunde în urmă"),
+            (101, "peste 101 secunde"),
+            (119, "peste 119 secunde"),
+            (120, "peste 120 de secunde"),
+        ],
+    )
+    def test_seconds_round_trip(self, seconds, phrase):
+        start = arrow.Arrow(2024, 1, 1)
+        end = start.shift(seconds=seconds)
+        assert end.humanize(start, locale="ro", granularity="second") == phrase
+        assert start.dehumanize(phrase, locale="ro") == end
+
+    def test_legacy_seconds(self):
+        start = arrow.Arrow(2024, 1, 1)
+        assert start.dehumanize("peste o secunda", locale="ro") == start.shift(
+            seconds=1
+        )
+        assert start.dehumanize("2 câteva secunde în urmă", locale="ro") == start.shift(
+            seconds=-2
+        )
+
+    def test_counted_units(self):
+        assert self.locale.describe("second", 1) == "peste o secundă"
+        assert self.locale.describe("minutes", 0, only_distance=True) == "0 minute"
+        assert self.locale.describe("minutes", 30) == "peste 30 de minute"
+        assert self.locale.describe("years", -21) == "21 de ani în urmă"
+
     def test_timeframes(self):
         assert self.locale._format_timeframe("hours", 2) == "2 ore"
         assert self.locale._format_timeframe("months", 2) == "2 luni"
