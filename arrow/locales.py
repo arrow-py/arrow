@@ -4373,20 +4373,25 @@ class RomanianLocale(Locale):
     future = "peste {0}"
     and_word = "și"
 
-    timeframes = {
+    timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
         "now": "acum",
-        "second": "o secunda",
-        "seconds": "{0} câteva secunde",
+        # Keep the older spellings readable by dehumanize.
+        "second": {"one": "o secundă", "legacy": "o secunda"},
+        "seconds": {
+            "few": "{0} secunde",
+            "other": "{0} de secunde",
+            "legacy": "{0} câteva secunde",
+        },
         "minute": "un minut",
-        "minutes": "{0} minute",
+        "minutes": {"few": "{0} minute", "other": "{0} de minute"},
         "hour": "o oră",
-        "hours": "{0} ore",
+        "hours": {"few": "{0} ore", "other": "{0} de ore"},
         "day": "o zi",
-        "days": "{0} zile",
+        "days": {"few": "{0} zile", "other": "{0} de zile"},
         "month": "o lună",
-        "months": "{0} luni",
+        "months": {"few": "{0} luni", "other": "{0} de luni"},
         "year": "un an",
-        "years": "{0} ani",
+        "years": {"few": "{0} ani", "other": "{0} de ani"},
     }
 
     month_names = [
@@ -4431,6 +4436,16 @@ class RomanianLocale(Locale):
         "duminică",
     ]
     day_abbreviations = ["", "Lun", "Mar", "Mie", "Joi", "Vin", "Sâm", "Dum"]
+
+    def _format_timeframe(self, timeframe: TimeFrameLiteral, delta: int) -> str:
+        form = self.timeframes[timeframe]
+        count = abs(delta)
+        if isinstance(form, Mapping):
+            if "one" in form:
+                form = form["one"]
+            else:
+                form = form["few" if count == 0 or 1 <= count % 100 <= 19 else "other"]
+        return form.format(count)
 
 
 class SlovenianLocale(Locale):
