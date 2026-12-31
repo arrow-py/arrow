@@ -1444,6 +1444,18 @@ class TestDateTimeParserMeridians:
                 "Junio 30, 2019 - 08:00 pasdfasdfm", "MMMM DD, YYYY - hh:mm a"
             )
 
+    @pytest.mark.parametrize("locale", ["ja", "ja-jp"])
+    @pytest.mark.parametrize("token", ["a", "A"])
+    @pytest.mark.parametrize(
+        "hour, expected",
+        [(0, "午前12:30"), (1, "午前1:30"), (12, "午後12:30"), (13, "午後1:30")],
+    )
+    def test_japanese_meridians(self, locale, token, hour, expected):
+        value = arrow.get(2024, 1, 1, hour, 30)
+        fmt = f"{token}h:mm"
+        assert value.format(fmt, locale=locale) == expected
+        assert arrow.get(expected, fmt, locale=locale).time() == value.time()
+
     def test_fr_meridians(self):
         parser_ = parser.DateTimeParser("fr")
 

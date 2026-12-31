@@ -723,6 +723,8 @@ class GreekLocale(Locale):
 class JapaneseLocale(Locale):
     names = ["ja", "ja-jp"]
 
+    meridians = {"am": "午前", "pm": "午後", "AM": "午前", "PM": "午後"}
+
     past = "{0}前"
     future = "{0}後"
     and_word = ""
