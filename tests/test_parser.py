@@ -1278,6 +1278,22 @@ class TestDateTimeParserISO:
         with pytest.raises(ParserError):
             self.parser.parse_iso("20180517T1055213Z")
 
+    @pytest.mark.parametrize("fraction", ["0000001", "0000005", "000000001"])
+    def test_midnight_rejects_submicrosecond_fractions(self, fraction):
+        with pytest.raises(ParserError, match="Midnight"):
+            self.parser.parse_iso(f"2019-12-31T24:00:00.{fraction}")
+
+        with pytest.raises(ParserError, match="Midnight"):
+            self.parser.parse(f"{fraction} 24:00:00", "S HH:mm:ss")
+
+    def test_submicrosecond_rounding_at_midnight(self):
+        assert self.parser.parse_iso("2019-12-31T24:00:00.000000000") == datetime(
+            2020, 1, 1
+        )
+        assert self.parser.parse_iso("2020-01-01T00:00:00.0000001") == datetime(
+            2020, 1, 1
+        )
+
     def test_midnight_end_day(self):
         assert self.parser.parse_iso("2019-10-30T24:00:00") == datetime(
             2019, 10, 31, 0, 0, 0, 0
