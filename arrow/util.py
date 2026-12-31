@@ -11,6 +11,9 @@ from arrow.constants import (
     MAX_TIMESTAMP_MS,
     MAX_TIMESTAMP_US,
     MIN_ORDINAL,
+    MIN_TIMESTAMP,
+    MIN_TIMESTAMP_MS,
+    MIN_TIMESTAMP_US,
 )
 
 
@@ -76,6 +79,13 @@ def normalize_timestamp(timestamp: float) -> float:
             timestamp /= 1_000_000
         else:
             raise ValueError(f"The specified timestamp {timestamp!r} is too large.")
+    elif timestamp < MIN_TIMESTAMP:
+        if timestamp >= MIN_TIMESTAMP_MS:
+            timestamp /= 1000
+        elif timestamp >= MIN_TIMESTAMP_US:
+            timestamp /= 1_000_000
+        else:
+            raise ValueError(f"The specified timestamp {timestamp!r} is too small.")
     return timestamp
 
 
