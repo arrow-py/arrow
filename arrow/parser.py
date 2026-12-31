@@ -115,6 +115,7 @@ class _Parts(TypedDict, total=False):
     :ivar minute: The minute, if present, as an integer.
     :ivar second: The second, if present, as an integer.
     :ivar microsecond: The microsecond, if present, as an integer.
+    :ivar fraction: The original fractional second digits before rounding.
     :ivar timestamp: The timestamp, if present, as a float.
     :ivar expanded_timestamp: The expanded timestamp, if present, as an integer.
     :ivar tzinfo: The timezone info, if present, as a :class:`dt_tzinfo` object.
@@ -131,6 +132,7 @@ class _Parts(TypedDict, total=False):
     minute: int
     second: int
     microsecond: int
+    fraction: str
     timestamp: float
     expanded_timestamp: int
     tzinfo: dt_tzinfo
@@ -658,6 +660,7 @@ class DateTimeParser:
             # We have the *most significant* digits of an arbitrary-precision integer.
             # We want the six most significant digits as an integer, rounded.
             # IDEA: add nanosecond support somehow? Need datetime support for it first.
+            parts["fraction"] = value
             value = value.ljust(7, "0")
 
             # floating-point (IEEE-754) defaults to half-to-even rounding
@@ -794,7 +797,8 @@ class DateTimeParser:
                 raise ParserError("Midnight at the end of day must not contain minutes")
             if parts.get("second", 0) != 0:
                 raise ParserError("Midnight at the end of day must not contain seconds")
-            if parts.get("microsecond", 0) != 0:
+            # A nonzero fraction can round to zero at microsecond precision.
+            if any(int(digit) for digit in parts.get("fraction", "")):
                 raise ParserError(
                     "Midnight at the end of day must not contain microseconds"
                 )
