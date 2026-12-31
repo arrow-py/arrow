@@ -28,6 +28,13 @@ MAX_TIMESTAMP: Final[float] = _MAX_TIMESTAMP
 MAX_TIMESTAMP_MS: Final[float] = MAX_TIMESTAMP * 1000
 MAX_TIMESTAMP_US: Final[float] = MAX_TIMESTAMP * 1_000_000
 
+# Timestamp for datetime.min in UTC (0001-01-01 00:00:00+00:00).
+# Hardcoded for the same platform reasons as MAX_TIMESTAMP above,
+# as datetime.min.timestamp() can fail on some platforms.
+MIN_TIMESTAMP: Final[float] = -62135596800.0
+MIN_TIMESTAMP_MS: Final[float] = MIN_TIMESTAMP * 1000
+MIN_TIMESTAMP_US: Final[float] = MIN_TIMESTAMP * 1_000_000
+
 MAX_ORDINAL: Final[int] = datetime.max.toordinal()
 MIN_ORDINAL: Final[int] = 1
 

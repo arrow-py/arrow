@@ -121,9 +121,15 @@ class TestUtil:
         assert util.normalize_timestamp(timestamp) == timestamp
         assert util.normalize_timestamp(millisecond_timestamp) == 1591161115.194
         assert util.normalize_timestamp(microsecond_timestamp) == 1591161115.194556
+        assert util.normalize_timestamp(-timestamp) == -timestamp
+        assert util.normalize_timestamp(-millisecond_timestamp) == -1591161115.194
+        assert util.normalize_timestamp(-microsecond_timestamp) == -1591161115.194556
 
         with pytest.raises(ValueError):
             util.normalize_timestamp(3e17)
+
+        with pytest.raises(ValueError):
+            util.normalize_timestamp(-3e17)
 
     def test_iso_gregorian(self):
         with pytest.raises(ValueError):
