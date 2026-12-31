@@ -36,6 +36,10 @@ class TestUtil:
         with pytest.raises(ValueError):
             util.next_weekday(datetime(1970, 1, 1), -1)
 
+        for invalid_weekday in (True, False, 1.5, "0"):
+            with pytest.raises(TypeError):
+                util.next_weekday(datetime(1970, 1, 1), invalid_weekday)
+
     def test_is_timestamp(self):
         timestamp_float = time.time()
         timestamp_int = int(timestamp_float)

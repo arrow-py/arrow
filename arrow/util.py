@@ -37,6 +37,8 @@ def next_weekday(
         >>> next_weekday(datetime(1970, 1, 1), 6)
         1970-01-04 00:00:00
     """
+    if isinstance(weekday, bool) or not isinstance(weekday, int):
+        raise TypeError(f"Weekday must be an integer (got type {type(weekday)}).")
     if weekday < 0 or weekday > 6:
         raise ValueError("Weekday must be between 0 (Monday) and 6 (Sunday).")
     return rrule(freq=WEEKLY, dtstart=start_date, byweekday=weekday, count=1)[0]
