@@ -322,6 +322,15 @@ class TestDateTimeParserParse:
         self.expected = datetime(2013, 1, 1, tzinfo=tz.tzoffset(None, -7 * 3600))
         assert self.parser.parse("2013-01-01 -07:00", "YYYY-MM-DD ZZ") == self.expected
 
+    @pytest.mark.parametrize("minutes", [330, -210, 60])
+    def test_parse_fixed_offset_name_zzz(self, minutes):
+        zone = timezone(timedelta(minutes=minutes))
+        expected = datetime(2026, 1, 1, 12, tzinfo=zone)
+        parsed = self.parser.parse(
+            expected.strftime("%Y-%m-%d %H:%M %Z"), "YYYY-MM-DD HH:mm ZZZ"
+        )
+        assert parsed == expected
+
     @pytest.mark.parametrize("full_tz_name", make_full_tz_list())
     def test_parse_tz_name_zzz(self, full_tz_name):
         self.expected = datetime(2013, 1, 1, tzinfo=ZoneInfo(full_tz_name))

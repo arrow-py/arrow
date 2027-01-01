@@ -163,7 +163,9 @@ class DateTimeParser:
     _FOUR_DIGIT_RE: ClassVar[Pattern[str]] = re.compile(r"\d{4}")
     _TZ_Z_RE: ClassVar[Pattern[str]] = re.compile(r"([\+\-])(\d{2})(?:(\d{2}))?|Z")
     _TZ_ZZ_RE: ClassVar[Pattern[str]] = re.compile(r"([\+\-])(\d{2})(?:\:(\d{2}))?|Z")
-    _TZ_NAME_RE: ClassVar[Pattern[str]] = re.compile(r"\w[\w+\-/]+")
+    _TZ_NAME_RE: ClassVar[Pattern[str]] = re.compile(
+        r"(?:UTC[+-](?:[01]\d|2[0-3]):[0-5]\d|\w[\w+\-/]+)"
+    )
     # NOTE: timestamps cannot be parsed from natural language strings (by removing the ^...$) because it will
     # break cases like "15 Jul 2000" and a format list (see issue #447)
     _TIMESTAMP_RE: ClassVar[Pattern[str]] = re.compile(r"^\-?\d+\.?\d+$")
@@ -678,6 +680,8 @@ class DateTimeParser:
             parts["expanded_timestamp"] = int(value)
 
         elif token in ["ZZZ", "ZZ", "Z"]:
+            if token == "ZZZ" and value.startswith(("UTC+", "UTC-")) and ":" in value:
+                value = value[3:]
             parts["tzinfo"] = TzinfoParser.parse(value)
 
         elif token in ["a", "A"]:
