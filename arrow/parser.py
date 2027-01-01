@@ -605,7 +605,6 @@ class DateTimeParser:
         :type value: Any
         :param parts: A dictionary to update with the parsed values.
         :type parts: _Parts
-        :raises ParserMatchError: If the hour token value is not between 0 and 12 inclusive for tokens "a" or "A".
 
         """
         if token == "YYYY":
@@ -683,10 +682,6 @@ class DateTimeParser:
         elif token in ["a", "A"]:
             if value in (self.locale.meridians["am"], self.locale.meridians["AM"]):
                 parts["am_pm"] = "am"
-                if "hour" in parts and not 0 <= parts["hour"] <= 12:
-                    raise ParserMatchError(
-                        f"Hour token value must be between 0 and 12 inclusive for token {token!r}."
-                    )
             elif value in (self.locale.meridians["pm"], self.locale.meridians["PM"]):
                 parts["am_pm"] = "pm"
         elif token == "W":
@@ -701,6 +696,7 @@ class DateTimeParser:
         :type parts: dict
         :return: A datetime object representing the date and time.
         :rtype: datetime.datetime
+        :raises ParserMatchError: If the hour is outside 0 to 12 inclusive for AM.
         """
         weekdate = parts.get("weekdate")
 
@@ -785,8 +781,13 @@ class DateTimeParser:
 
         if am_pm == "pm" and hour < 12:
             hour += 12
-        elif am_pm == "am" and hour == 12:
-            hour = 0
+        elif am_pm == "am":
+            if not 0 <= hour <= 12:
+                raise ParserMatchError(
+                    "Hour token value must be between 0 and 12 inclusive for AM."
+                )
+            if hour == 12:
+                hour = 0
 
         # Support for midnight at the end of day
         if hour == 24:
