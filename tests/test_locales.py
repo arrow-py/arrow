@@ -1192,6 +1192,16 @@ class TestAzerbaijaniLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestMarathiLocale:
+    @pytest.mark.parametrize(
+        "month, name, abbreviation",
+        [(8, "ऑगस्ट", "ऑग"), (10, "ऑक्टोबर", "ऑक्टो")],
+    )
+    def test_month_names(self, month, name, abbreviation):
+        assert self.locale.month_name(month) == name
+        assert self.locale.month_abbreviation(month) == abbreviation
+        assert self.locale.month_number(name) == month
+        assert self.locale.month_number(abbreviation) == month
+
     def test_dateCoreFunctionality(self):
         dt = arrow.Arrow(2015, 4, 11, 17, 30, 00)
         assert self.locale.month_name(dt.month) == "एप्रिल"
