@@ -23,7 +23,7 @@ from .utils import make_full_tz_list
 class TestDateTimeParser:
     def test_parse_multiformat(self, mocker):
         mocker.patch(
-            "arrow.parser.DateTimeParser.parse",
+            "arrow.parser.DateTimeParser._parse_singleformat",
             string="str",
             fmt="fmt_a",
             side_effect=parser.ParserError,
@@ -34,7 +34,7 @@ class TestDateTimeParser:
 
         mock_datetime = mocker.Mock()
         mocker.patch(
-            "arrow.parser.DateTimeParser.parse",
+            "arrow.parser.DateTimeParser._parse_singleformat",
             string="str",
             fmt="fmt_b",
             return_value=mock_datetime,
@@ -45,14 +45,14 @@ class TestDateTimeParser:
 
     def test_parse_multiformat_all_fail(self, mocker):
         mocker.patch(
-            "arrow.parser.DateTimeParser.parse",
+            "arrow.parser.DateTimeParser._parse_singleformat",
             string="str",
             fmt="fmt_a",
             side_effect=parser.ParserError,
         )
 
         mocker.patch(
-            "arrow.parser.DateTimeParser.parse",
+            "arrow.parser.DateTimeParser._parse_singleformat",
             string="str",
             fmt="fmt_b",
             side_effect=parser.ParserError,
@@ -66,7 +66,7 @@ class TestDateTimeParser:
             pass
 
         mocker.patch(
-            "arrow.parser.DateTimeParser.parse",
+            "arrow.parser.DateTimeParser._parse_singleformat",
             string="str",
             fmt="fmt_a",
             side_effect=UnselfExpectedError,
@@ -521,6 +521,45 @@ class TestDateTimeParserParse:
                 "This date has too many punctuation marks following it (11.11.2011).",
                 "DD.MM.YYYY",
             )
+
+    @pytest.mark.parametrize(
+        "path, fmt",
+        [
+            ("/absolute/path/2020-12-16/16-55-22/file.txt", "YYYY-MM-DD/hh-mm-ss"),
+            (
+                "archive/prefix-2020-12-16/16-55-22/file.txt",
+                ["YYYY-MM-DD/HH-mm-ss", "[prefix-]YYYY-MM-DD/HH-mm-ss"],
+            ),
+        ],
+    )
+    def test_parse_path_components(self, path, fmt):
+        assert arrow.get(path, fmt) == arrow.get(2020, 12, 16, 16, 55, 22)
+
+    @pytest.mark.parametrize(
+        "string, fmt",
+        [
+            ("2024/12/31", "YYYY"),
+            ("2024/12/31", "MM"),
+            ("archive/12020-12-16/16-55-22/file.txt", "YYYY-MM-DD/HH-mm-ss"),
+            ("archive/2020-12-16/16-55-222/file.txt", "YYYY-MM-DD/HH-mm-ss"),
+            ("archive/2020-12-16/16-55-22.txt", "YYYY-MM-DD/HH-mm-ss"),
+            ("archive/2020-12-16/16-55-22 today", "YYYY-MM-DD/HH-mm-ss"),
+        ],
+    )
+    def test_parse_path_requires_complete_components(self, string, fmt):
+        with pytest.raises(ParserMatchError):
+            self.parser.parse(string, fmt)
+
+    @pytest.mark.parametrize("month", ["12", "99"])
+    def test_parse_path_prefers_text_across_formats(self, month):
+        text = f"archive/2020/{month}/16/file.txt created on 2026-10-10"
+        assert self.parser.parse(text, ["YYYY/MM/DD", "YYYY-MM-DD"]) == datetime(
+            2026, 10, 10
+        )
+
+    def test_parse_path_requires_explicit_format(self):
+        with pytest.raises(ParserError):
+            self.parser.parse_iso("archive/2020/12/16/file.txt")
 
     def test_parse_with_leading_and_trailing_whitespace(self):
         assert self.parser.parse("      2016", "YYYY") == datetime(2016, 1, 1)

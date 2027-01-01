@@ -401,12 +401,23 @@ class DateTimeParser:
             datetime_string = re.sub(r"\s+", " ", datetime_string)
 
         if isinstance(fmt, list):
-            return self._parse_multiformat(datetime_string, fmt)
+            return self._parse_multiformat(datetime_string, fmt, allow_path=True)
 
+        try:
+            return self._parse_singleformat(datetime_string, fmt)
+        except ParserMatchError:
+            # A slash must not let "MM" match the middle of "2024/12/31".
+            if "/" not in fmt or "/" not in datetime_string:
+                raise
+            return self._parse_singleformat(datetime_string, fmt, path=True)
+
+    def _parse_singleformat(
+        self, datetime_string: str, fmt: str, *, path: bool = False
+    ) -> datetime:
         try:
             fmt_tokens: List[_FORMAT_TYPE]
             fmt_pattern_re: Pattern[str]
-            fmt_tokens, fmt_pattern_re = self._generate_pattern_re(fmt)
+            fmt_tokens, fmt_pattern_re = self._generate_pattern_re(fmt, path=path)
         except re.error as e:
             raise ParserMatchError(
                 f"Failed to generate regular expression pattern: {e}."
@@ -438,12 +449,16 @@ class DateTimeParser:
 
         return self._build_datetime(parts)
 
-    def _generate_pattern_re(self, fmt: str) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
+    def _generate_pattern_re(
+        self, fmt: str, *, path: bool = False
+    ) -> Tuple[List[_FORMAT_TYPE], Pattern[str]]:
         """
         Generates a regular expression pattern from a format string.
 
         :param fmt: The format string to convert into a regular expression pattern.
         :type fmt: str
+        :param path: Require a path separator on both sides of the format.
+        :type path: bool
         :returns: A tuple containing a list of format tokens and the corresponding regular expression pattern.
         :rtype: Tuple[List[_FORMAT_TYPE], Pattern[str]]
         :raises ParserError: If an unrecognized token is encountered in the format string.
@@ -496,6 +511,11 @@ class DateTimeParser:
             final_fmt_pattern += split_fmt[i]
             if i < len(escaped_data):
                 final_fmt_pattern += escaped_data[i][1:-1]
+
+        if path:
+            return tokens, re.compile(
+                rf"(?<=/)(?:{final_fmt_pattern})(?=/)", flags=re.IGNORECASE
+            )
 
         # Wrap final_fmt_pattern in a custom word boundary to strictly
         # match the formatting pattern and filter out date and time formats
@@ -827,7 +847,9 @@ class DateTimeParser:
             + increment
         )
 
-    def _parse_multiformat(self, string: str, formats: Iterable[str]) -> datetime:
+    def _parse_multiformat(
+        self, string: str, formats: Iterable[str], *, allow_path: bool = False
+    ) -> datetime:
         """
         Parse a date and time string using multiple formats.
 
@@ -839,26 +861,30 @@ class DateTimeParser:
         :type string: str
         :param formats: An iterable of date and time format strings to try, in order.
         :type formats: Iterable[str]
+        :param allow_path: Try path components only after all ordinary matches fail.
+        :type allow_path: bool
         :returns: The parsed date and time.
         :rtype: datetime.datetime
         :raises ParserError: If no format matches the input string.
         """
-        _datetime: Optional[datetime] = None
-
+        path_formats = []
         for fmt in formats:
             try:
-                _datetime = self.parse(string, fmt)
-                break
+                return self._parse_singleformat(string, fmt)
+            except ParserMatchError:
+                if allow_path and "/" in fmt and "/" in string:
+                    path_formats.append(fmt)
+
+        for fmt in path_formats:
+            try:
+                return self._parse_singleformat(string, fmt, path=True)
             except ParserMatchError:
                 pass
 
-        if _datetime is None:
-            supported_formats = ", ".join(formats)
-            raise ParserError(
-                f"Could not match input {string!r} to any of the following formats: {supported_formats}."
-            )
-
-        return _datetime
+        supported_formats = ", ".join(formats)
+        raise ParserError(
+            f"Could not match input {string!r} to any of the following formats: {supported_formats}."
+        )
 
     # generates a capture group of choices separated by an OR operator
     @staticmethod
