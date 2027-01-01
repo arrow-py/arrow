@@ -551,6 +551,22 @@ Date and time formats may be fenced on either side by one punctuation character 
     >>> arrow.get("It's Halloween tomorrow (2019-10-31)!", "YYYY-MM-DD")
     # Raises exception because there are multiple punctuation marks following the date
 
+File Paths
+~~~~~~~~~~
+
+To read a date and time spread across directories, include the ``/`` between
+them in your format. The match must have a ``/`` on both sides. Include any
+fixed prefix in the format using square brackets. If you supply a list of
+formats, Arrow tries all of them in ordinary text before searching directories.
+
+.. code-block:: python
+
+    >>> arrow.get("archive/2020-12-16/16-55-22/file.txt", "YYYY-MM-DD/HH-mm-ss")
+    <Arrow [2020-12-16T16:55:22+00:00]>
+
+    >>> arrow.get("archive/run-2020-12-16/16-55-22/file.txt", "[run-]YYYY-MM-DD/HH-mm-ss")
+    <Arrow [2020-12-16T16:55:22+00:00]>
+
 Redundant Whitespace
 ~~~~~~~~~~~~~~~~~~~~
 
