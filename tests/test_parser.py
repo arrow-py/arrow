@@ -206,6 +206,15 @@ class TestDateTimeParserParse:
         with pytest.raises(ParserMatchError):
             self.parser.parse("2021-01-30 14:00:00 AM", "YYYY-MM-DD HH:mm:ss A")
 
+    @pytest.mark.parametrize("marker, token", [("AM", "A"), ("am", "a")])
+    def test_parse_am_before_hour(self, marker, token):
+        with pytest.raises(ParserMatchError):
+            self.parser.parse(f"{marker} 14:00", f"{token} HH:mm")
+
+        assert self.parser.parse(f"{marker} 12:30", f"{token} hh:mm") == datetime(
+            1, 1, 1, 0, 30
+        )
+
     def test_parse_year_two_digit(self):
         self.expected = datetime(1979, 1, 1, 12, 5, 10)
         assert (
