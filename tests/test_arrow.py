@@ -2412,6 +2412,8 @@ def locale_list_no_weeks() -> List[str]:
         "uk-ua",
         "mk",
         "mk-mk",
+        "mk-latn",
+        "mk-mk-latn",
         "de",
         "de-de",
         "de-ch",
@@ -2541,6 +2543,8 @@ def locale_list_with_weeks() -> List[str]:
         "ru-ru",
         "mk",
         "mk-mk",
+        "mk-latn",
+        "mk-mk-latn",
         "de",
         "de-de",
         "de-ch",
@@ -2600,6 +2604,8 @@ def slavic_locales() -> List[str]:
         "uk-ua",
         "mk",
         "mk-mk",
+        "mk-latn",
+        "mk-mk-latn",
     ]
 
     return tested_langs
@@ -2867,6 +2873,14 @@ class TestArrowDehumanize:
 
         assert arw.dehumanize(second_ago_string, locale="zh_hk") == second_ago
         assert arw.dehumanize(second_future_string, locale="zh_hk") == second_future
+
+    def test_macedonian_latin_months(self):
+        arw = arrow.Arrow(2024, 3, 15)
+        past = arw.dehumanize("pred eden mesec", locale="mk-latn")
+        future = arw.dehumanize("za 2 meseci", locale="mk_MK_Latn")
+
+        assert past == arw.shift(months=-1)
+        assert future == arw.shift(months=2)
 
     # Ensures relative units are required in string
     def test_require_relative_unit(self, locale_list_no_weeks: List[str]):

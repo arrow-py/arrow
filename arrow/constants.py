@@ -83,6 +83,8 @@ DEHUMANIZE_LOCALES = {
     "uk-ua",
     "mk",
     "mk-mk",
+    "mk-latn",
+    "mk-mk-latn",
     "de",
     "de-de",
     "de-ch",
