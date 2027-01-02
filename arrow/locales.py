@@ -3196,9 +3196,9 @@ class CzechLocale(Locale):
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
         "now": "Teď",
-        "second": {"past": "vteřina", "future": "vteřina"},
+        "second": {"past": "vteřinou", "future": "vteřinu"},
         "seconds": {
-            "zero": "vteřina",
+            "zero": "{0} sekund",
             "past": "{0} sekundami",
             "future-singular": "{0} sekundy",
             "future-paucal": "{0} sekund",
@@ -3249,6 +3249,7 @@ class CzechLocale(Locale):
 
     past = "Před {0}"
     future = "Za {0}"
+    and_word = "a"
 
     month_names = [
         "",
