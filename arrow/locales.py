@@ -2474,6 +2474,8 @@ class VietnameseLocale(Locale):
         "years": "{0} năm",
     }
 
+    meridians = {"am": "sa", "pm": "ch", "AM": "SA", "PM": "CH"}
+
     month_names = [
         "",
         "Tháng Một",

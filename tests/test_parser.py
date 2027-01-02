@@ -1411,6 +1411,23 @@ class TestDateTimeParserMeridians:
             2013, 1, 1, 17
         )
 
+    @pytest.mark.parametrize("locale", ["vi", "vi-vn"])
+    @pytest.mark.parametrize(
+        "hour, token, expected",
+        [
+            (0, "A", "12:30 SA"),
+            (12, "A", "12:30 CH"),
+            (9, "a", "09:30 sa"),
+            (13, "a", "01:30 ch"),
+        ],
+    )
+    def test_vietnamese_meridians(self, locale, hour, token, expected):
+        value = arrow.get(2025, 1, 1, hour, 30)
+        fmt = f"YYYY-MM-DD hh:mm {token}"
+        text = value.format(fmt, locale=locale)
+        assert text == f"2025-01-01 {expected}"
+        assert arrow.get(text, fmt, locale=locale) == value
+
     def test_localized_meridians_lowercase(self):
         parser_ = parser.DateTimeParser("hu-hu")
         assert parser_.parse("2013-01-01 5 de", "YYYY-MM-DD h a") == datetime(
