@@ -1348,6 +1348,7 @@ class Arrow:
 
         :param timestring: a ``str`` representing a humanized relative time.
         :param locale: (optional) a ``str`` specifying a locale.  Defaults to 'en-us'.
+        :raises ValueError: if the input matches both past and future patterns.
 
         Usage::
 
@@ -1460,6 +1461,9 @@ class Arrow:
         past_string = past_string.format(".*")
         past_pattern = re.compile(rf"^{past_string}$")
         past_pattern_match = past_pattern.findall(input_string)
+
+        if past_pattern_match and future_pattern_match:
+            raise ValueError("Input string contains both past and future directions.")
 
         # If a string contains the now unit, there will be no relative units, hence the need to check if the now unit
         # was visited before raising a ValueError
