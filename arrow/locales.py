@@ -1521,7 +1521,7 @@ class RussianLocale(SlavicBaseLocale):
 
     timeframes: ClassVar[Mapping[TimeFrameLiteral, Union[str, Mapping[str, str]]]] = {
         "now": "сейчас",
-        "second": "секунда",
+        "second": "секунду",
         "seconds": {
             "singular": "{0} секунду",
             "dual": "{0} секунды",
@@ -1558,6 +1558,32 @@ class RussianLocale(SlavicBaseLocale):
         "year": "год",
         "years": {"singular": "{0} год", "dual": "{0} года", "plural": "{0} лет"},
     }
+
+    # Relative phrases use the accusative, standalone durations the nominative.
+    _nominative = {"секунду": "секунда", "минуту": "минута", "неделю": "неделя"}
+
+    def describe(
+        self,
+        timeframe: TimeFrameLiteral,
+        delta: Union[float, int] = 0,
+        only_distance: bool = False,
+    ) -> str:
+        text = super().describe(timeframe, delta, only_distance)
+        if not only_distance:
+            return text
+        prefix, space, noun = text.rpartition(" ")
+        return prefix + space + self._nominative.get(noun, noun)
+
+    def describe_multi(
+        self,
+        timeframes: Sequence[Tuple[TimeFrameLiteral, Union[int, float]]],
+        only_distance: bool = False,
+    ) -> str:
+        if not only_distance:
+            return super().describe_multi(timeframes)
+        return " ".join(
+            self.describe(unit, delta, only_distance=True) for unit, delta in timeframes
+        )
 
     month_names = [
         "",
