@@ -2606,6 +2606,11 @@ def slavic_locales() -> List[str]:
 
 
 class TestArrowDehumanize:
+    def test_conflicting_directions(self):
+        arw = arrow.Arrow(2026, 1, 1, 12)
+        with pytest.raises(ValueError):
+            arw.dehumanize("in 2 hours ago")
+
     def test_now(self, locale_list_no_weeks: List[str]):
         for lang in locale_list_no_weeks:
             arw = arrow.Arrow(2000, 6, 18, 5, 55, 0)
