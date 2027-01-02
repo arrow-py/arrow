@@ -25,3 +25,8 @@ class TestModule:
 
         assert isinstance(result, arrow.factory.ArrowFactory)
         assert isinstance(result.utcnow(), MockCustomArrowClass)
+
+    def test_py_typed(self):
+        import os
+
+        assert os.path.exists(os.path.join(os.path.dirname(arrow.__file__), "py.typed"))
