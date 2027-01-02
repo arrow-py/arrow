@@ -594,9 +594,9 @@ class TestCzechLocale:
         assert self.locale._format_timeframe("now", 0) == "Teď"
 
         # Second(s)
-        assert self.locale._format_timeframe("second", -1) == "vteřina"
-        assert self.locale._format_timeframe("second", 1) == "vteřina"
-        assert self.locale._format_timeframe("seconds", 0) == "vteřina"
+        assert self.locale._format_timeframe("second", -1) == "vteřinou"
+        assert self.locale._format_timeframe("second", 1) == "vteřinu"
+        assert self.locale._format_timeframe("seconds", 0) == "0 sekund"
         assert self.locale._format_timeframe("seconds", -2) == "2 sekundami"
         assert self.locale._format_timeframe("seconds", -5) == "5 sekundami"
         assert self.locale._format_timeframe("seconds", 2) == "2 sekundy"
@@ -667,6 +667,11 @@ class TestCzechLocale:
     def test_format_relative_past(self):
         result = self.locale._format_relative("hodinou", "hour", -1)
         assert result == "Před hodinou"
+
+    def test_describe_multi(self):
+        describe = self.locale.describe_multi
+        assert describe([("days", 3), ("hours", 2)]) == "Za 3 dny a 2 hodiny"
+        assert describe([("days", -3), ("hours", -2)]) == "Před 3 dny a 2 hodinami"
 
 
 @pytest.mark.usefixtures("lang_locale")
