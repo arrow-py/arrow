@@ -1703,6 +1703,13 @@ class TestArrowSpan:
         assert floor == datetime(2013, 2, 15, 3, tzinfo=tz.tzutc())
         assert ceil == datetime(2013, 2, 15, 3, 59, 59, 999999, tzinfo=tz.tzutc())
 
+    def test_span_hour_across_dst(self):
+        tzinfo = tz.gettz("US/Eastern")
+        floor, ceil = arrow.Arrow(2022, 3, 13, 1, tzinfo=tzinfo).span("hour")
+
+        assert floor == datetime(2022, 3, 13, 1, tzinfo=tzinfo)
+        assert ceil == datetime(2022, 3, 13, 1, 59, 59, 999999, tzinfo=tzinfo)
+
     def test_span_minute(self):
         floor, ceil = self.arrow.span("minute")
 
