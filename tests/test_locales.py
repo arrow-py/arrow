@@ -244,13 +244,36 @@ class TestFrenchCanadianLocale:
 
 @pytest.mark.usefixtures("lang_locale")
 class TestRussianLocale:
+    @pytest.mark.parametrize(
+        "unit, count, distance, relative",
+        [
+            ("second", 1, "секунда", "секунду"),
+            ("minute", 1, "минута", "минуту"),
+            ("week", 1, "неделя", "неделю"),
+            ("seconds", 21, "21 секунда", "21 секунду"),
+            ("minutes", 11, "11 минут", "11 минут"),
+            ("weeks", 2, "2 недели", "2 недели"),
+        ],
+    )
+    def test_feminine_case(self, unit, count, distance, relative):
+        assert self.locale.describe(unit, count, only_distance=True) == distance
+        assert self.locale.describe(unit, count) == f"через {relative}"
+        assert self.locale.describe(unit, -count) == f"{relative} назад"
+
+    def test_feminine_case_multi(self):
+        units = [("minute", 1), ("seconds", 21)]
+        assert (
+            self.locale.describe_multi(units, only_distance=True) == "минута 21 секунда"
+        )
+        assert self.locale.describe_multi(units) == "через минуту 21 секунду"
+
     def test_singles_timeframe(self):
         # Second
         result = self.locale._format_timeframe("second", 1)
-        assert result == "секунда"
+        assert result == "секунду"
 
         result = self.locale._format_timeframe("second", -1)
-        assert result == "секунда"
+        assert result == "секунду"
 
         # Quarter
         result = self.locale._format_timeframe("quarter", 1)

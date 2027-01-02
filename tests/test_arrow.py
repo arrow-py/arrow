@@ -2606,6 +2606,11 @@ def slavic_locales() -> List[str]:
 
 
 class TestArrowDehumanize:
+    def test_russian_singular_second(self):
+        now = arrow.Arrow(2024, 1, 1)
+        assert now.dehumanize("через секунду", locale="ru") == now.shift(seconds=1)
+        assert now.dehumanize("секунду назад", locale="ru") == now.shift(seconds=-1)
+
     def test_now(self, locale_list_no_weeks: List[str]):
         for lang in locale_list_no_weeks:
             arw = arrow.Arrow(2000, 6, 18, 5, 55, 0)
